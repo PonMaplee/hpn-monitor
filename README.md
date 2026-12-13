@@ -39,6 +39,7 @@ npm run build
 | Dokumen | Isi |
 |---|---|
 | [docs/PRD.md](docs/PRD.md) | Lingkup, peran pengguna, aturan bisnis |
+| [DESIGN.md](DESIGN.md) | Arah desain: palet, font, motif label harga, dial antislop |
 | [docs/DATA-MODEL.md](docs/DATA-MODEL.md) | Tabel, relasi, dan RLS |
 | [docs/CONTRACT.md](docs/CONTRACT.md) | Tipe dan fungsi akses data |
 | [docs/TESTING.md](docs/TESTING.md) | Daftar uji dan checklist |

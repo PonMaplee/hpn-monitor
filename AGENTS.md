@@ -23,7 +23,7 @@ Setiap tugas yang membuat atau mengubah tampilan (komponen, halaman, CSS/Tailwin
    - aksesibilitas dan kontras: `.agents/skills/antislop-human/SKILL.md`
    - komentar dan penamaan kode: `.agents/skills/antislop-code/SKILL.md`
 2. Pakai `.agents/skills/ui-ux-pro-max/SKILL.md` untuk referensi gaya, palet, tipografi, jenis grafik, dan pedoman UX. Di Windows jalankan scriptnya dengan `python` (bukan `python3`), dari root repo. Kata kunci produk: "public data dashboard food commodity monitoring government", jangan pakai kata "price/pricing" saja (dibaca sebagai halaman harga SaaS).
-3. Arah desain (identitas, palet, tipografi) ada di `DESIGN.md` kalau sudah ada. Antislop adalah filter, bukan sumber arah: jangan mengarang gaya baru per halaman.
+3. Arah desain (identitas, palet, tipografi, dial) ada di `DESIGN.md` di root repo. Wajib dibaca sebelum membuat UI; pakai token warnanya, jangan hex baru. Antislop adalah filter, bukan sumber arah: jangan mengarang gaya baru per halaman.
 4. Sebelum menyebut tugas UI selesai, jalankan Delivery Gate dari antislop dan tulis hasil PASS/FAIL-nya di deskripsi pull request.
 
 Isi `.agents/skills/` hanya boleh diubah admin.

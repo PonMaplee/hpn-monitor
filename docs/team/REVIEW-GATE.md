@@ -37,7 +37,7 @@ Bot memakai aturan permanen di SOUL.md-nya. Ringkasannya:
 
 ### Saat mereview PR yang menyentuh UI
 
-Cek bahwa deskripsi PR memuat hasil Delivery Gate antislop (PASS/FAIL) dan bahwa tampilan mengikuti `.agents/skills/antislop*` serta `DESIGN.md` bila ada. Tandai gagal kalau ada pola generik tanpa alasan (gradien ungu, kartu seragam, emoji sebagai ikon, teks placeholder).
+Cek bahwa deskripsi PR memuat hasil Delivery Gate antislop (PASS/FAIL) dan bahwa tampilan mengikuti `.agents/skills/antislop*` serta `DESIGN.md` (token warna, font, motif label harga). Tandai gagal kalau ada pola generik tanpa alasan (gradien ungu, kartu seragam, emoji sebagai ikon, teks placeholder).
 
 ### Larangan bot
 
