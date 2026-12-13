@@ -65,6 +65,7 @@
           "judul": "Layout, navbar, dan routing",
           "tujuan": "Kerangka tampilan aplikasi yang dipakai semua halaman.",
           "acceptance": [
+            "Token warna dan font dari DESIGN.md dipasang di src/index.css (@theme), tanpa hex di luar token",
             "Komponen Layout dengan navbar dan footer, responsif di mobile",
             "Menu ke halaman Dashboard, Provinsi, Input",
             "Halaman 404 untuk route tidak dikenal",
