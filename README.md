@@ -24,6 +24,21 @@ npm test
 npm run build
 ```
 
+## Dokumen
+
+| Dokumen | Isi |
+|---|---|
+| [docs/PRD.md](docs/PRD.md) | Lingkup, peran pengguna, aturan bisnis |
+| [docs/DATA-MODEL.md](docs/DATA-MODEL.md) | Tabel, relasi, dan RLS |
+| [docs/CONTRACT.md](docs/CONTRACT.md) | Tipe dan fungsi akses data |
+| [docs/TESTING.md](docs/TESTING.md) | Daftar uji dan checklist |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Alasan keputusan teknis |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Struktur folder dan alur data |
+| [docs/BACKLOG.md](docs/BACKLOG.md) | 16 tiket dan ketergantungan |
+| [docs/team/START-HERE.md](docs/team/START-HERE.md) | Langkah pertama untuk manusia & AI |
+| [docs/team/AI-GUIDE.md](docs/team/AI-GUIDE.md) | Panduan AI per anggota |
+| [docs/team/REVIEW-GATE.md](docs/team/REVIEW-GATE.md) | Alur review PR otomatis |
+
 ## Cara kerja tim
 
 Baca [CONTRIBUTING.md](CONTRIBUTING.md): satu orang satu tiket aktif, tiket di-assign admin, setiap PR direview bot lalu dikonfirmasi admin.

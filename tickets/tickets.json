@@ -11,7 +11,8 @@
             "File migrasi SQL ada di `supabase/migrations/`",
             "Tabel komoditas, provinsi, pasar, harga_harian dengan foreign key yang benar",
             "RLS aktif: publik hanya bisa SELECT, insert/update hanya user login",
-            "Tipe di `src/types.ts` sesuai dengan schema"
+            "Tipe di `src/types.ts` sesuai dengan schema",
+            "`docs/DATA-MODEL.md` diisi lengkap (kolom, tipe, relasi, RLS) dan TODO-nya dihapus"
           ]
         },
         {
