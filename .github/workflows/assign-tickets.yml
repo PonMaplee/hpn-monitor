@@ -1,0 +1,32 @@
+name: Assign Tiket
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  assign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo
+            const issues = await github.paginate(github.rest.issues.listForRepo, { owner, repo, labels: 'ticket', state: 'open' })
+            for (const issue of issues) {
+              const login = issue.title.match(/^\[([^\]]+)\]/)?.[1]
+              if (!login || issue.assignees.some((a) => a.login === login)) continue
+              const { status } = await github.rest.issues
+                .checkUserCanBeAssigned({ owner, repo, assignee: login })
+                .catch((e) => ({ status: e.status }))
+              if (status !== 204) {
+                core.info(`#${issue.number}: ${login} belum menerima undangan repo`)
+                continue
+              }
+              await github.rest.issues.addAssignees({ owner, repo, issue_number: issue.number, assignees: [login] })
+              core.info(`#${issue.number} -> ${login}`)
+            }
