@@ -1,0 +1,188 @@
+{
+  "members": [
+    {
+      "login": "PonMaplee",
+      "peran": "Database & integrasi",
+      "tickets": [
+        {
+          "judul": "Setup Supabase dan schema database",
+          "tujuan": "Buat project Supabase dan tabel `komoditas`, `provinsi`, `pasar`, `harga_harian` beserta relasi dan RLS.",
+          "acceptance": [
+            "File migrasi SQL ada di `supabase/migrations/`",
+            "Tabel komoditas, provinsi, pasar, harga_harian dengan foreign key yang benar",
+            "RLS aktif: publik hanya bisa SELECT, insert/update hanya user login",
+            "Tipe di `src/types.ts` sesuai dengan schema"
+          ]
+        },
+        {
+          "judul": "Seed data dan koneksi Supabase ke React",
+          "tujuan": "Isi data awal (38 provinsi, komoditas pokok) dan sediakan fungsi query yang dipakai member lain.",
+          "acceptance": [
+            "Seed SQL di `supabase/seed.sql` berisi 38 provinsi dan minimal 10 komoditas",
+            "Modul `src/lib/api.ts` dengan fungsi getKomoditas, getProvinsi, getHarga(filter)",
+            "Fallback ke `src/mocks/harga.ts` kalau env Supabase kosong",
+            "Unit test untuk fungsi di `src/lib/api.ts`"
+          ]
+        },
+        {
+          "judul": "Login admin dan petugas (Supabase Auth)",
+          "tujuan": "Halaman login dan proteksi halaman input untuk user yang sudah login.",
+          "acceptance": [
+            "Halaman `/login` dengan email + password",
+            "Route `/input` dan `/kelola` hanya bisa dibuka setelah login",
+            "Tombol logout di navbar",
+            "Test untuk komponen route yang diproteksi"
+          ]
+        },
+        {
+          "judul": "Deploy ke Vercel dan rapikan CI",
+          "tujuan": "Aplikasi bisa diakses publik dan CI stabil.",
+          "acceptance": [
+            "Aplikasi ter-deploy di Vercel dengan env Supabase",
+            "Link deploy ada di README",
+            "SPA routing jalan saat refresh halaman (vercel.json rewrites)",
+            "CI hijau di main"
+          ]
+        }
+      ]
+    },
+    {
+      "login": "Putusatria-hash",
+      "peran": "Dashboard",
+      "tickets": [
+        {
+          "judul": "Layout, navbar, dan routing",
+          "tujuan": "Kerangka tampilan aplikasi yang dipakai semua halaman.",
+          "acceptance": [
+            "Komponen Layout dengan navbar dan footer, responsif di mobile",
+            "Menu ke halaman Dashboard, Provinsi, Input",
+            "Halaman 404 untuk route tidak dikenal",
+            "Test render navbar dan navigasi"
+          ]
+        },
+        {
+          "judul": "Dashboard ringkasan harga nasional",
+          "tujuan": "Halaman utama menampilkan harga rata-rata nasional tiap komoditas.",
+          "acceptance": [
+            "Kartu per komoditas: harga rata-rata nasional hari ini dalam Rupiah",
+            "Persentase naik/turun dibanding hari sebelumnya, warna hijau/merah",
+            "Fungsi hitung rata-rata dan perubahan dipisah ke `src/lib/` dan ada unit test",
+            "Pakai data dari mock (atau api.ts kalau sudah ada)"
+          ]
+        },
+        {
+          "judul": "Grafik tren harga",
+          "tujuan": "Grafik garis perkembangan harga per komoditas dari waktu ke waktu.",
+          "acceptance": [
+            "Grafik garis (misal Recharts) harga per tanggal",
+            "Bisa pilih komoditas yang ditampilkan",
+            "Tooltip menampilkan tanggal dan harga Rupiah",
+            "Test untuk fungsi pengolah data grafik"
+          ]
+        },
+        {
+          "judul": "Filter komoditas, provinsi, dan rentang tanggal",
+          "tujuan": "Dashboard dan grafik bisa difilter.",
+          "acceptance": [
+            "Filter komoditas, provinsi, tanggal mulai dan akhir",
+            "Filter tersimpan di query string URL",
+            "Dashboard dan grafik ikut berubah sesuai filter",
+            "Unit test untuk logika filter"
+          ]
+        }
+      ]
+    },
+    {
+      "login": "Buxzxyyy",
+      "peran": "Data per wilayah",
+      "tickets": [
+        {
+          "judul": "Tabel harga per provinsi",
+          "tujuan": "Halaman `/provinsi` menampilkan harga tiap komoditas per provinsi.",
+          "acceptance": [
+            "Tabel provinsi x komoditas dengan harga terbaru",
+            "Bisa diurutkan per kolom dan dicari nama provinsi",
+            "Harga tertinggi dan terendah per komoditas diberi penanda",
+            "Unit test untuk sort dan search"
+          ]
+        },
+        {
+          "judul": "Peta sebaran harga",
+          "tujuan": "Peta Indonesia yang mewarnai provinsi sesuai tingkat harga komoditas terpilih.",
+          "acceptance": [
+            "Peta (misal Leaflet + GeoJSON provinsi) tampil di halaman provinsi",
+            "Warna provinsi sesuai skala harga, ada legenda",
+            "Klik provinsi menampilkan harga detailnya",
+            "Test untuk fungsi skala warna"
+          ]
+        },
+        {
+          "judul": "Halaman detail komoditas",
+          "tujuan": "Route `/komoditas/:id` berisi ringkasan satu komoditas.",
+          "acceptance": [
+            "Harga rata-rata nasional, tertinggi, terendah beserta provinsinya",
+            "Daftar harga per provinsi untuk komoditas itu",
+            "Link dari dashboard dan tabel provinsi ke halaman ini",
+            "Test render halaman dengan data mock"
+          ]
+        },
+        {
+          "judul": "Export data ke CSV",
+          "tujuan": "User bisa mengunduh data harga yang sedang ditampilkan.",
+          "acceptance": [
+            "Tombol Export CSV di tabel provinsi dan detail komoditas",
+            "CSV berisi kolom tanggal, provinsi, komoditas, harga",
+            "Fungsi pembuat CSV menangani koma dan tanda kutip",
+            "Unit test untuk fungsi pembuat CSV"
+          ]
+        }
+      ]
+    },
+    {
+      "login": "ambakesava",
+      "peran": "Input data & admin",
+      "tickets": [
+        {
+          "judul": "Form input harga harian",
+          "tujuan": "Halaman `/input` untuk petugas memasukkan harga harian.",
+          "acceptance": [
+            "Form: komoditas, provinsi, pasar, tanggal, harga",
+            "Validasi: semua wajib diisi, harga > 0, tanggal tidak di masa depan",
+            "Pesan sukses dan gagal setelah submit",
+            "Unit test untuk validasi form"
+          ]
+        },
+        {
+          "judul": "Kelola komoditas dan pasar",
+          "tujuan": "Halaman `/kelola` untuk tambah, ubah, hapus komoditas dan pasar.",
+          "acceptance": [
+            "Daftar komoditas dan pasar dalam tabel",
+            "Tambah, ubah, hapus dengan konfirmasi sebelum hapus",
+            "Validasi nama tidak boleh kosong atau duplikat",
+            "Test untuk validasi dan alur hapus"
+          ]
+        },
+        {
+          "judul": "Import data harga dari CSV",
+          "tujuan": "Petugas bisa upload banyak data harga sekaligus.",
+          "acceptance": [
+            "Upload file CSV dan tampilkan preview sebelum disimpan",
+            "Baris yang tidak valid ditandai beserta alasannya",
+            "Contoh file CSV ada di `public/contoh-import.csv`",
+            "Unit test untuk parser dan validasi CSV"
+          ]
+        },
+        {
+          "judul": "Peringatan lonjakan harga",
+          "tujuan": "Tandai komoditas yang harganya naik melewati batas.",
+          "acceptance": [
+            "Batas kenaikan bisa diatur (default 10% dibanding 7 hari sebelumnya)",
+            "Banner peringatan di dashboard untuk komoditas yang melonjak",
+            "Daftar lonjakan per provinsi",
+            "Unit test untuk fungsi deteksi lonjakan"
+          ]
+        }
+      ]
+    }
+  ]
+}

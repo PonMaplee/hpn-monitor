@@ -1,0 +1,29 @@
+name: Tiket kerja
+description: Tiket tugas untuk satu member (dibuat oleh admin)
+title: "[Nama] #urutan - Judul tugas"
+labels: ["ticket", "blocked"]
+body:
+  - type: textarea
+    id: tujuan
+    attributes:
+      label: Tujuan
+      description: Apa yang harus dibuat dan kenapa.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance checklist
+      description: Syarat lulus yang dicek bot reviewer.
+      value: |
+        - [ ] ...
+        - [ ] `npm run lint`, `npm test`, `npm run build` lulus
+    validations:
+      required: true
+  - type: input
+    id: depends
+    attributes:
+      label: Depends-on
+      description: Nomor tiket yang harus selesai dulu (contoh #3), atau "-" kalau tidak ada.
+    validations:
+      required: true

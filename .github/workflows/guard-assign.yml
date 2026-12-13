@@ -1,0 +1,45 @@
+name: Guard Tiket
+
+on:
+  issues:
+    types: [assigned, unassigned, labeled, unlabeled, closed]
+
+permissions:
+  issues: write
+
+env:
+  ADMIN: PonMaplee
+
+jobs:
+  guard:
+    if: >-
+      github.actor != 'PonMaplee' &&
+      (contains(github.event.issue.labels.*.name, 'ticket') || github.event.label.name == 'ticket')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const admin = process.env.ADMIN
+            const { action, issue, assignee, label } = context.payload
+            const ref = { owner: context.repo.owner, repo: context.repo.repo, issue_number: issue.number }
+            const actor = context.actor
+            const notify = (msg) =>
+              github.rest.issues.createComment({ ...ref, body: `@${actor} ${msg}\n\nHanya @${admin} yang boleh mengatur tiket. Lihat CONTRIBUTING.md.` })
+
+            if (action === 'assigned') {
+              await github.rest.issues.removeAssignees({ ...ref, assignees: [assignee.login] })
+              await notify(`assign ke @${assignee.login} dibatalkan.`)
+            } else if (action === 'unassigned') {
+              await github.rest.issues.addAssignees({ ...ref, assignees: [assignee.login] })
+              await notify(`unassign @${assignee.login} dibatalkan.`)
+            } else if (action === 'labeled') {
+              await github.rest.issues.removeLabel({ ...ref, name: label.name })
+              await notify(`label \`${label.name}\` dihapus lagi.`)
+            } else if (action === 'unlabeled') {
+              await github.rest.issues.addLabels({ ...ref, labels: [label.name] })
+              await notify(`label \`${label.name}\` dipasang lagi.`)
+            } else if (action === 'closed') {
+              await github.rest.issues.update({ ...ref, state: 'open' })
+              await notify('tiket dibuka lagi. Tiket ditutup otomatis saat PR-nya di-merge admin.')
+            }
