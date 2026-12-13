@@ -6,7 +6,7 @@ Dokumen untuk anggota yang baru clone repo dan untuk AI yang membantu mereka.
 
 Ikuti urutan ini sebelum menulis kode.
 
-1. Tanyakan: "Kamu PonMaplee, PutuSatria-hash, Buxzxyyy, atau ambakesava?"
+1. Tanyakan: "Kamu siapa? Mangdee (PonMaplee), Satria (PutuSatria-hash), Juli (Buxzxyyy), atau Kesava (ambakesava)?" Jangan menebak dari login GitHub. Format jawaban berikutnya ikuti bagian "Pesan pertama" di `AGENTS.md` (tabel hasil cek tiket, satu saran, kondisi workspace).
 2. Baca profil yang sesuai di `docs/team/`.
 3. Baca `docs/team/AI-GUIDE.md`.
 4. Jalankan `.\scripts\next-ticket.ps1 -Member <login>` untuk melihat tiket yang siap.

@@ -10,6 +10,39 @@ Pastikan `.env` berisi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` (lihat b
 
 Kerjakan hanya tiket berlabel `ready` yang di-assign ke anggota itu. Tiket `blocked` atau milik orang lain tidak boleh dikerjakan. Setelah pull request dibuka, tunggu bot reviewer memberi label `review-passed` dan admin meng-approve sebelum menyentuh tiket berikutnya.
 
+## Pesan pertama dan "cek tiket yang bisa kuambil"
+
+Berlaku untuk pesan pertama di sesi baru, dan setiap kali anggota bertanya soal tiket ("cek tiket", "aku ngerjain apa", "lanjut tiket berikutnya").
+
+1. **Tanya dulu siapa dia.** Jangan menebak dari `gh auth status`, git config, atau nama folder. Pakai pilihan:
+   Mangdee (`PonMaplee`), Satria (`PutuSatria-hash`), Juli (`Buxzxyyy`), Kesava (`ambakesava`).
+   Kalau tool pertanyaan pilihan ganda tersedia, pakai itu. Setelah dijawab, baca profilnya di `docs/team/`.
+2. **Cek tiketnya sungguhan, jangan menebak.** Ambil semua tiket terbuka miliknya
+   (`gh issue list -R PonMaplee/hpn-monitor --label ticket --state open --json number,title,labels,assignees`, judul diawali `[<login>]`),
+   lalu jalankan `.\scripts\check-ticket.ps1 <nomor>` untuk masing-masing.
+3. **Tampilkan sebagai tabel:**
+
+   | Tiket | Judul | Urutan | Hasil cek |
+   |---|---|---|---|
+   | #5 | Layout, navbar, dan routing | 1/4 | BOLEH DIMULAI |
+   | #6 | Dashboard ringkasan harga nasional | 2/4 | blocked, menunggu #5 |
+
+   Sebut juga kalau tiket sedang `in-progress` (sudah ada PR) atau belum di-assign ke dia.
+4. **Beri satu saran** tiket yang dikerjakan sekarang, dengan alasan singkat. Biasanya hanya ada satu yang `ready`.
+   Kalau ada tiket `in-progress`, sarannya menyelesaikan PR itu dulu, bukan mulai tiket baru.
+5. **Cek kondisi workspace** sebelum menyarankan membuat branch:
+   - branch aktif (`git branch --show-current`) dan apakah PR-nya sudah di-merge;
+   - perubahan yang belum di-commit (`git status --short`);
+   - `main` lokal tertinggal dari `origin/main` (`git fetch` lalu `git rev-list --count main..origin/main`);
+   - `.env` sudah berisi `VITE_SUPABASE_ANON_KEY` atau belum.
+6. **Beri perintah siap jalan**, misalnya:
+   ```powershell
+   git checkout main
+   git pull --ff-only
+   git checkout -b tiket-5-layout-navbar-dan-routing
+   ```
+7. **Tutup dengan tawaran**: "Mau aku siapkan branch-nya dan bacakan rencana kerja (file + langkah + test)?" Jangan mulai menulis kode sebelum anggota setuju.
+
 ## Perintah
 
 | Perintah | Kapan dipakai |
