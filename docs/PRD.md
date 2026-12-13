@@ -107,7 +107,7 @@ Alur data: komponen React → `src/lib/api.ts` → Supabase (atau `src/mocks/har
 
 ## 11. Pembagian kerja
 
-Empat orang, satu peran. Setiap orang punya 4 tiket berantai (tiket berikut menunggu yang sebelumnya selesai).
+Empat orang, satu peran. Setiap orang punya 4 tiket. Sebagian tiket menunggu tiket anggota lain (lihat `docs/BACKLOG.md`).
 
 | Member | Peran | Tiket |
 |---|---|---|

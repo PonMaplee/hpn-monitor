@@ -1,0 +1,55 @@
+name: Buka Tiket
+
+on:
+  issues:
+    types: [closed, reopened]
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  unblock:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.issue.labels.*.name, 'ticket')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo
+            const all = await github.paginate(github.rest.issues.listForRepo, { owner, repo, labels: 'ticket', state: 'all' })
+            const closed = new Set(all.filter((i) => i.state === 'closed').map((i) => i.number))
+            const names = (i) => i.labels.map((l) => (typeof l === 'string' ? l : l.name))
+            const dependsOf = (i) => {
+              const section = (i.body || '').split(/###\s*Depends-on/i)[1] || ''
+              return [...section.matchAll(/#(\d+)/g)].map((m) => Number(m[1]))
+            }
+
+            if (context.payload.action === 'closed') {
+              const n = context.payload.issue.number
+              await github.rest.issues.addLabels({ owner, repo, issue_number: n, labels: ['done'] })
+              for (const name of ['ready', 'in-progress', 'blocked']) {
+                await github.rest.issues.removeLabel({ owner, repo, issue_number: n, name }).catch(() => {})
+              }
+            }
+
+            for (const issue of all.filter((i) => i.state === 'open')) {
+              const labels = names(issue)
+              const deps = dependsOf(issue)
+              const waiting = deps.filter((d) => !closed.has(d))
+
+              if (labels.includes('blocked') && waiting.length === 0) {
+                await github.rest.issues.removeLabel({ owner, repo, issue_number: issue.number, name: 'blocked' })
+                await github.rest.issues.addLabels({ owner, repo, issue_number: issue.number, labels: ['ready'] })
+                const who = issue.assignees.map((a) => '@' + a.login).join(' ') || issue.title.match(/^\[([^\]]+)\]/)?.[1]
+                await github.rest.issues.createComment({
+                  owner, repo, issue_number: issue.number,
+                  body: `${who} tiket ini sekarang **ready**: semua prasyarat (${deps.map((d) => '#' + d).join(', ')}) sudah selesai. Silakan dikerjakan.`,
+                })
+                core.info(`#${issue.number} -> ready`)
+              } else if (labels.includes('ready') && waiting.length > 0) {
+                await github.rest.issues.removeLabel({ owner, repo, issue_number: issue.number, name: 'ready' })
+                await github.rest.issues.addLabels({ owner, repo, issue_number: issue.number, labels: ['blocked'] })
+                core.info(`#${issue.number} -> blocked (menunggu ${waiting.map((d) => '#' + d).join(', ')})`)
+              }
+            }

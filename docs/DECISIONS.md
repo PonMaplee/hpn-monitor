@@ -38,5 +38,5 @@ Kedua keputusan visualisasi final ditetapkan saat tiket #7 dan #10 dikerjakan; a
 | Keputusan | Pilihan | Alasan |
 |---|---|---|
 | Review | Bot reviewer + konfirmasi admin | `main` terproteksi, kualitas dijaga mesin dan manusia |
-| Tiket | Issue berlabel `ticket`, berantai `Depends-on` | Satu tiket aktif per orang, urutan jelas |
+| Tiket | Issue berlabel `ticket`, `Depends-on` lintas anggota, dibuka otomatis workflow Buka Tiket | Anggota saling menunggu sehingga saling mendorong; satu PR aktif per orang |
 | Guard | Workflow GitHub Actions | Menegakkan kepemilikan tiket dan label secara otomatis |

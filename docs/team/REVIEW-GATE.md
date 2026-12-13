@@ -7,9 +7,10 @@ Setiap pull request diperiksa dua lapis: **check otomatis GitHub Actions** (meka
 | Workflow | Menjaga |
 |---|---|
 | `ci.yml` | `npm run lint`, `npm test`, `npm run build` lulus |
-| `guard-pr.yml` (Guard PR) | PR menautkan tiket milik pembuat PR, tiket tidak `blocked`, otomatis pasang `in-progress` |
+| `guard-pr.yml` (Guard PR) | PR menautkan tiket milik pembuat PR, tiket tidak `blocked`, satu PR terbuka per orang, PR member tidak mengubah `.github/`, `tickets/`, `.agents/`; otomatis pasang `in-progress`. Jalan dari versi `main` (`pull_request_target`) |
 | `guard-assign.yml` (Guard Tiket) | Hanya admin `PonMaplee` yang boleh assign/unassign/label/close tiket |
 | `assign-tickets.yml` (Assign Tiket) | Assign tiket otomatis dari `[login]` di judul |
+| `unblock-tickets.yml` (Buka Tiket) | Saat tiket ditutup: tandai `done`, lalu ubah `blocked` → `ready` untuk semua tiket yang prasyaratnya sudah lengkap (lintas anggota) dan mention pemiliknya |
 
 `main` terproteksi: tidak bisa push langsung, semua lewat PR yang check-nya lulus.
 
@@ -31,14 +32,17 @@ Bot memakai aturan permanen di SOUL.md-nya. Ringkasannya:
 
 1. Pastikan PR berlabel `review-passed` dan `gh pr checks` semua lulus. Kalau tidak, tolak.
 2. Merge dengan `--squash --delete-branch`. Tiket tertutup otomatis oleh `Closes #x`.
-3. Tandai tiket `done` (hapus `in-progress`).
-4. Cari tiket berikutnya milik member yang sama yang `Depends-on`-nya `#x`, ubah `blocked` → `ready`, lalu beri tahu membernya.
-5. Lapor ke owner: PR yang di-merge, tiket yang ditutup, dan tiket yang dibuka.
+3. Label `done` dan pembukaan tiket berikutnya dikerjakan workflow **Buka Tiket**, bukan bot. Tunggu sekitar satu menit, lalu baca tiket mana yang berubah jadi `ready` (`gh issue list --label ready`).
+4. Lapor ke owner: PR yang di-merge, tiket yang ditutup, dan tiket yang terbuka (sebutkan pemiliknya, karena bisa milik anggota lain).
+
+### Saat mereview PR yang menyentuh UI
+
+Cek bahwa deskripsi PR memuat hasil Delivery Gate antislop (PASS/FAIL) dan bahwa tampilan mengikuti `.agents/skills/antislop*` serta `DESIGN.md` bila ada. Tandai gagal kalau ada pola generik tanpa alasan (gradien ungu, kartu seragam, emoji sebagai ikon, teks placeholder).
 
 ### Larangan bot
 
 - Tidak assign tiket ke orang lain.
-- Tidak membuka tiket yang `Depends-on`-nya belum `done`.
+- Tidak mengubah label `blocked`/`ready` sendiri; itu tugas workflow Buka Tiket.
 - Tidak merge tanpa `approve <n>` dari owner.
 
 ## Label hasil
@@ -59,7 +63,7 @@ Bot memakai aturan permanen di SOUL.md-nya. Ringkasannya:
 
 1. Owner membalas `approve <n>`.
 2. Bot memastikan check hijau, lalu merge.
-3. Tiket ditutup dan tiket berikutnya dibuka untukmu.
+3. Tiket ditutup. Tiket yang menunggu tiket ini (milikmu atau milik anggota lain) otomatis jadi `ready`.
 
 ## Batasan
 

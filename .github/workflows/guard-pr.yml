@@ -1,7 +1,11 @@
 name: Guard PR
 
+# pull_request_target menjalankan versi workflow dari main, jadi PR tidak bisa melonggarkan guard-nya sendiri.
+# Workflow ini tidak pernah checkout atau menjalankan kode dari PR.
 on:
   pull_request:
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled]
+  pull_request_target:
     types: [opened, edited, synchronize, reopened, labeled, unlabeled]
 
 permissions:
@@ -25,6 +29,7 @@ jobs:
             const { owner, repo } = context.repo
             const marker = '<!-- guard-pr -->'
             const labels = pr.labels.map((l) => l.name)
+            const adminOnlyPaths = ['.github/', 'tickets/', '.agents/']
 
             async function report(ok, msg) {
               const body = `${marker}\n${ok ? '✅' : '❌'} **Guard PR:** ${msg}`
@@ -37,6 +42,14 @@ jobs:
 
             if (author === admin && labels.includes('admin-chore')) {
               return report(true, 'PR maintenance admin (label `admin-chore`), tanpa tiket.')
+            }
+
+            if (author !== admin) {
+              const files = await github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number: pr.number })
+              const forbidden = files.map((f) => f.filename).filter((f) => adminOnlyPaths.some((p) => f.startsWith(p)))
+              if (forbidden.length > 0) {
+                return report(false, `PR ini mengubah file yang hanya boleh diubah admin: ${forbidden.map((f) => '`' + f + '`').join(', ')}. Kembalikan perubahan itu.`)
+              }
             }
 
             const match = (pr.body || '').match(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)/i)
@@ -58,7 +71,13 @@ jobs:
               return report(false, `tiket #${number} bukan milik @${author} (assignee: ${assignees.map((a) => '@' + a).join(', ') || 'belum ada'}). Minta admin kalau mau ambil tiket ini.`)
             }
             if (issueLabels.includes('blocked')) {
-              return report(false, `tiket #${number} masih \`blocked\`. Selesaikan tiket sebelumnya dulu.`)
+              return report(false, `tiket #${number} masih \`blocked\`: prasyaratnya (lihat Depends-on di tiket) belum selesai.`)
+            }
+
+            const others = (await github.paginate(github.rest.pulls.list, { owner, repo, state: 'open' }))
+              .filter((p) => p.number !== pr.number && p.user.login === author && !p.labels.some((l) => l.name === 'admin-chore'))
+            if (others.length > 0) {
+              return report(false, `@${author} masih punya PR terbuka: ${others.map((p) => '#' + p.number).join(', ')}. Satu orang satu PR aktif; selesaikan atau tutup PR itu dulu.`)
             }
 
             if (!issueLabels.includes('in-progress')) {

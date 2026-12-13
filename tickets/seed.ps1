@@ -1,11 +1,14 @@
 <#
-Membuat tiket berantai dari tickets.json.
-  .\tickets\seed.ps1               buat semua issue (sekali saja)
-  .\tickets\seed.ps1 -AssignOnly   assign ulang issue ke pemiliknya (setelah member menerima undangan repo)
+Membuat tiket dari tickets.json. Ketergantungan (lintas anggota) diambil dari field "depends".
+  .\tickets\seed.ps1                buat semua issue (sekali saja, di repo kosong)
+  .\tickets\seed.ps1 -AssignOnly    assign ulang issue ke pemiliknya (setelah member menerima undangan repo)
+  .\tickets\seed.ps1 -SyncDepends   tulis ulang bagian "Depends-on" di issue yang sudah ada sesuai tickets.json
+Status ready/blocked dihitung workflow "Buka Tiket" (.github/workflows/unblock-tickets.yml).
 #>
 param(
   [string]$Repo = 'PonMaplee/hpn-monitor',
-  [switch]$AssignOnly
+  [switch]$AssignOnly,
+  [switch]$SyncDepends
 )
 
 $ErrorActionPreference = 'Stop'
@@ -16,6 +19,21 @@ function Assign-Issue($number, $login) {
   if ($LASTEXITCODE -ne 0) {
     Write-Warning "#$number belum bisa di-assign ke $login (undangan repo belum diterima?). Jalankan lagi dengan -AssignOnly nanti."
   }
+}
+
+function Format-Depends($depends) {
+  if (-not $depends -or $depends.Count -eq 0) { return '-' }
+  return (($depends | ForEach-Object { "#$_" }) -join ', ')
+}
+
+function Build-Body($member, $ticket) {
+  $checklist = ($ticket.acceptance + '`npm run lint`, `npm test`, `npm run build` lulus' | ForEach-Object { "- [ ] $_" }) -join "`n"
+  return @(
+    "**Member:** @$($member.login) ($($member.peran))", '',
+    '### Tujuan', $ticket.tujuan, '',
+    '### Acceptance checklist', $checklist, '',
+    '### Depends-on', (Format-Depends $ticket.depends)
+  ) -join "`n"
 }
 
 if ($AssignOnly) {
@@ -29,31 +47,31 @@ if ($AssignOnly) {
   return
 }
 
+if ($SyncDepends) {
+  foreach ($m in $data.members) {
+    foreach ($t in $m.tickets) {
+      $tmp = New-TemporaryFile
+      [System.IO.File]::WriteAllText($tmp, (Build-Body $m $t))
+      gh issue edit $t.nomor -R $Repo --body-file $tmp | Out-Null
+      Remove-Item $tmp
+      Write-Host "#$($t.nomor) Depends-on: $(Format-Depends $t.depends)"
+    }
+  }
+  return
+}
+
 foreach ($m in $data.members) {
-  $prev = $null
   $total = $m.tickets.Count
   for ($idx = 0; $idx -lt $total; $idx++) {
     $t = $m.tickets[$idx]
     $title = "[$($m.login)] $($idx + 1)/$total - $($t.judul)"
-    $depends = if ($prev) { "#$prev" } else { '-' }
-    $status = if ($prev) { 'blocked' } else { 'ready' }
-    $checklist = ($t.acceptance + '`npm run lint`, `npm test`, `npm run build` lulus' | ForEach-Object { "- [ ] $_" }) -join "`n"
-    $body = @"
-**Member:** @$($m.login) ($($m.peran))
-
-### Tujuan
-$($t.tujuan)
-
-### Acceptance checklist
-$checklist
-
-### Depends-on
-$depends
-"@
-    $url = gh issue create -R $Repo --title $title --body $body --label ticket --label $status
+    $status = if ($t.depends.Count -gt 0) { 'blocked' } else { 'ready' }
+    $url = gh issue create -R $Repo --title $title --body (Build-Body $m $t) --label ticket --label $status
     $number = [int]($url -split '/')[-1]
+    if ($number -ne $t.nomor) {
+      Write-Warning "$title dibuat sebagai #$number, padahal tickets.json mencatat nomor $($t.nomor). Sesuaikan depends."
+    }
     Assign-Issue $number $m.login
     Write-Host "$title -> #$number ($status)"
-    $prev = $number
   }
 }
