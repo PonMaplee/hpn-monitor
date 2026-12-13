@@ -23,6 +23,10 @@ Alasan keputusan teknis. Perubahan keputusan dicatat di sini lewat pull request.
 | Fallback | `api.ts` memakai mock bila env kosong | Tidak gagal saat belum dikonfigurasi |
 | Harga | `number` rupiah | Integer, tidak ada masalah float |
 | Tanggal | string `YYYY-MM-DD` | Sederhana, sesuai tipe `date` di Postgres |
+| Hak tulis | Tabel `profil` dengan peran `admin`/`petugas`, bukan sekadar "user login" | Akun yang terdaftar tanpa profil tidak bisa menulis; PRD membedakan petugas (input harga) dan admin (kelola master) |
+| `pasar_id` | Opsional di `harga_harian` | Banyak sumber data hanya memberi rata-rata provinsi; kalau diisi, pasar dikunci ke provinsi yang sama |
+| Batas "masa depan" | Tanggal zona WIT | Zona paling timur, supaya input dari Papua tidak ditolak |
+| Uji schema | PGlite (Postgres WASM) di Vitest | Menguji RLS di CI tanpa Docker dan tanpa menyentuh database produksi |
 
 ## Visualisasi
 
