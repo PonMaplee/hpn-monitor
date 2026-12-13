@@ -1,6 +1,6 @@
 # Aturan main tim HPN
 
-Tim: **PonMaplee** (admin), **Putusatria-hash**, **Buxzxyyy**, **ambakesava**.
+Tim: **PonMaplee** (admin), **PutuSatria-hash**, **Buxzxyyy**, **ambakesava**.
 
 ## Tiket
 
