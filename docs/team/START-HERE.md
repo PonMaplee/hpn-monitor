@@ -38,7 +38,25 @@ cd hpn-monitor
 .\scripts\onboard.ps1 -Member PonMaplee
 ```
 
-Ganti `PonMaplee` dengan login GitHub kamu: `PonMaplee`, `PutuSatria-hash`, `Buxzxyyy`, atau `ambakesava`. Script memeriksa Node, npm, dan GitHub CLI, memasang dependency, menampilkan tiket yang siap, dan memberi prompt untuk ditempel ke AI.
+Ganti `PonMaplee` dengan login GitHub kamu: `PonMaplee`, `PutuSatria-hash`, `Buxzxyyy`, atau `ambakesava`. Script memeriksa Node, npm, dan GitHub CLI, memasang dependency, membuat `.env`, menampilkan tiket yang siap, dan memberi prompt untuk ditempel ke AI.
+
+## Supabase
+
+Database dan login memakai Supabase: organisasi **HPN Team**, project **hpn-monitor**.
+
+1. Terima undangan Supabase di email kamu (dari organisasi "HPN Team").
+2. Buka [project hpn-monitor](https://supabase.com/dashboard/project/tgspcylmvtiemfgioywh/settings/api-keys) > Project Settings > API Keys, salin **anon** key (tab "Legacy API Keys").
+3. Isi `VITE_SUPABASE_ANON_KEY` di `.env`. `onboard.ps1` sudah membuat `.env` dengan `VITE_SUPABASE_URL` terisi. Kalau tidak memakai script, salin dari `.env.example`.
+
+Aturan:
+
+- Pakai **anon** key saja. Jangan memakai, menempel, atau commit `service_role` / secret key.
+- `.env` tidak boleh di-commit (sudah ada di `.gitignore`).
+- Dashboard hanya untuk melihat data, cek log, dan membuat akun test. Tabel, kolom, dan RLS **tidak boleh** diubah lewat Table Editor atau SQL Editor. Semua perubahan schema lewat file migrasi di `supabase/migrations/` dalam pull request.
+- Kalau AI menyarankan "jalankan SQL ini di dashboard", jangan dijalankan. Buat file migrasinya dan masukkan ke pull request.
+- Selama tiket #1 (schema) belum di-merge, database masih kosong. Pakai data contoh `src/mocks/harga.ts`; aplikasi otomatis memakai mock kalau `.env` kosong.
+
+Untuk AI: setelah onboard, cek apakah `.env` sudah berisi `VITE_SUPABASE_ANON_KEY`. Kalau belum, pandu anggota mengambil anon key dari dashboard seperti di atas. Jangan meminta anggota menempel key ke chat; minta mereka menempelnya langsung ke file `.env`.
 
 ## Aturan yang tidak boleh dilanggar
 

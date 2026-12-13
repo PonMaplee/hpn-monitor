@@ -6,15 +6,25 @@ Aplikasi web untuk memantau harga pangan di seluruh provinsi Indonesia.
 - Database & Auth: Supabase
 - Test: Vitest + Testing Library
 
-## Menjalankan
+## Mulai cepat (anggota tim)
+
+1. Terima undangan GitHub dan Supabase di email.
+2. Clone dan buka di editor AI kamu:
+   ```bash
+   git clone https://github.com/PonMaplee/hpn-monitor.git
+   ```
+3. Bilang ke AI-mu:
+   > Baca AGENTS.md dan docs/team/START-HERE.md. Aku `<username GitHub>`. Bantu aku mulai tiketku.
+
+## Menjalankan manual
 
 ```bash
 npm install
-cp .env.example .env   # isi VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY
+cp .env.example .env   # isi VITE_SUPABASE_ANON_KEY (lihat docs/team/START-HERE.md)
 npm run dev
 ```
 
-Selama Supabase belum siap, pakai data contoh di `src/mocks/harga.ts`.
+Kalau `.env` kosong, aplikasi memakai data contoh di `src/mocks/harga.ts`.
 
 ## Cek sebelum buka PR
 

@@ -6,6 +6,8 @@ Aplikasi web React (Vite + TypeScript + Tailwind) untuk memantau harga pangan na
 
 Baca `docs/team/START-HERE.md` sebelum menyentuh kode. Tanyakan anggota yang dibantu, baca profilnya di `docs/team/`, lalu jalankan `.\scripts\next-ticket.ps1 -Member <login>`, `.\scripts\ai-brief.ps1 -Member <login>`, dan `.\scripts\check-ticket.ps1 <nomor>`.
 
+Pastikan `.env` berisi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` (lihat bagian Supabase di `docs/team/START-HERE.md`). Jangan pernah memakai `service_role` / secret key, dan jangan mengubah schema lewat dashboard Supabase: perubahan tabel hanya lewat `supabase/migrations/` dalam pull request.
+
 Kerjakan hanya tiket berlabel `ready` yang di-assign ke anggota itu. Tiket `blocked` atau milik orang lain tidak boleh dikerjakan. Setelah pull request dibuka, tunggu bot reviewer memberi label `review-passed` dan admin meng-approve sebelum menyentuh tiket berikutnya.
 
 ## Perintah
