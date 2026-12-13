@@ -73,7 +73,7 @@ if ($inProgress.Count -gt 0) {
 if ($ready.Count -eq 0) {
     Write-Host 'Belum ada tiket yang bisa dimulai.' -ForegroundColor Yellow
     foreach ($row in $waiting) {
-        Write-Host "  #$($row.number) $($row.title): menunggu tiket sebelumnya selesai"
+        Write-Host "  #$($row.number) $($row.title): menunggu prasyarat, cek dengan .\scripts\check-ticket.ps1 $($row.number)"
     }
     exit 0
 }

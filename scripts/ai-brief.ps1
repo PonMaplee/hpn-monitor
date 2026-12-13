@@ -45,7 +45,7 @@ Write-Host ''
 if ($ready.Count -eq 0) {
     Write-Host 'Belum ada tiket yang siap dikerjakan.' -ForegroundColor Yellow
     foreach ($row in $waiting) {
-        Write-Host "  #$($row.number) $($row.title): menunggu tiket sebelumnya"
+        Write-Host "  #$($row.number) $($row.title): menunggu prasyarat (Depends-on)"
     }
     Write-Host ''
     Write-Host 'Jangan menulis kode. Tunggu tiket dibuka (ready) oleh admin/bot.' -ForegroundColor Yellow
@@ -107,6 +107,6 @@ if ($waiting.Count -gt 0) {
     Write-Host ''
     Write-Host 'Masih menunggu, jangan dikerjakan:' -ForegroundColor DarkGray
     foreach ($row in $waiting) {
-        Write-Host "  #$($row.number) $($row.title): menunggu tiket sebelumnya"
+        Write-Host "  #$($row.number) $($row.title): menunggu prasyarat (Depends-on)"
     }
 }

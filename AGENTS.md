@@ -10,6 +10,24 @@ Pastikan `.env` berisi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` (lihat b
 
 Kerjakan hanya tiket berlabel `ready` yang di-assign ke anggota itu. Tiket `blocked` atau milik orang lain tidak boleh dikerjakan. Setelah pull request dibuka, tunggu bot reviewer memberi label `review-passed` dan admin meng-approve sebelum menyentuh tiket berikutnya.
 
+Tiket saling bergantung **lintas anggota** (`Depends-on` bisa menunjuk tiket orang lain, misalnya #6 Satria menunggu #2 Mangdee). Tiket otomatis jadi `ready` begitu semua prasyaratnya ditutup. Satu anggota bisa punya beberapa tiket `ready` sekaligus, tapi hanya boleh punya **satu PR terbuka**. Kalau tiketnya tertahan oleh tiket orang lain, sebutkan siapa yang ditunggu dan sarankan tiket `ready` lain miliknya.
+
+## UI, teks, dan komentar kode: wajib anti-slop
+
+Setiap tugas yang membuat atau mengubah tampilan (komponen, halaman, CSS/Tailwind, grafik), teks yang dibaca pengguna, atau komentar kode:
+
+1. Baca `.agents/skills/antislop/SKILL.md` (inti, wajib), lalu sesuai tugas:
+   - tampilan dan komponen: `.agents/skills/antislop-ui/SKILL.md`
+   - tata letak dan mobile: `.agents/skills/antislop-layoutmobile/SKILL.md`
+   - teks UI (label, pesan error, judul, empty state): `.agents/skills/antislop-copywriting/SKILL.md`
+   - aksesibilitas dan kontras: `.agents/skills/antislop-human/SKILL.md`
+   - komentar dan penamaan kode: `.agents/skills/antislop-code/SKILL.md`
+2. Pakai `.agents/skills/ui-ux-pro-max/SKILL.md` untuk referensi gaya, palet, tipografi, jenis grafik, dan pedoman UX. Di Windows jalankan scriptnya dengan `python` (bukan `python3`), dari root repo. Kata kunci produk: "public data dashboard food commodity monitoring government", jangan pakai kata "price/pricing" saja (dibaca sebagai halaman harga SaaS).
+3. Arah desain (identitas, palet, tipografi) ada di `DESIGN.md` kalau sudah ada. Antislop adalah filter, bukan sumber arah: jangan mengarang gaya baru per halaman.
+4. Sebelum menyebut tugas UI selesai, jalankan Delivery Gate dari antislop dan tulis hasil PASS/FAIL-nya di deskripsi pull request.
+
+Isi `.agents/skills/` hanya boleh diubah admin.
+
 ## Pesan pertama dan "cek tiket yang bisa kuambil"
 
 Berlaku untuk pesan pertama di sesi baru, dan setiap kali anggota bertanya soal tiket ("cek tiket", "aku ngerjain apa", "lanjut tiket berikutnya").
