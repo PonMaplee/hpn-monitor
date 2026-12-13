@@ -3,8 +3,6 @@ name: Guard PR
 # pull_request_target menjalankan versi workflow dari main, jadi PR tidak bisa melonggarkan guard-nya sendiri.
 # Workflow ini tidak pernah checkout atau menjalankan kode dari PR.
 on:
-  pull_request:
-    types: [opened, edited, synchronize, reopened, labeled, unlabeled]
   pull_request_target:
     types: [opened, edited, synchronize, reopened, labeled, unlabeled]
 
