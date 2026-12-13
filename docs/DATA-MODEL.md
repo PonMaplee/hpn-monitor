@@ -1,74 +1,106 @@
 # DATA-MODEL: HPN Monitor
 
-> Status: **kerangka**. Kolom detail dan aturan RLS diberi tanda `TODO` dan diselesaikan di tiket #1 (PonMaplee). Jangan menganggap dokumen ini final sampai TODO-nya dihapus.
-
-Database Supabase (Postgres). Empat tabel inti:
+Database Supabase (Postgres 17). Sumber kebenaran adalah file SQL di `supabase/migrations/`; dokumen ini ringkasannya. Perubahan schema hanya lewat migration baru dalam pull request, tidak pernah lewat dashboard Supabase.
 
 ```
-komoditas 1 ────────────┐
-provinsi  1 ────┐       │
-pasar     N ── provinsi │
-harga_harian ── komoditas + provinsi + pasar
+provinsi 1 ──< pasar
+provinsi 1 ──< harga_harian >── 1 komoditas
+pasar    1 ──< harga_harian      (opsional, pasar harus di provinsi yang sama)
+auth.users 1 ── 1 profil         (peran admin / petugas)
 ```
 
 ## Tabel
 
+Semua `id` bertipe `bigint` identity (di TypeScript `number`). Kolom `dibuat_pada` (`timestamptz`, default `now()`) ada di komoditas, pasar, harga_harian, dan profil, tapi tidak dimasukkan ke tipe TypeScript karena tidak dipakai layar.
+
 ### komoditas
 
-| Kolom | Tipe | Keterangan |
+| Kolom | Tipe | Aturan |
 |---|---|---|
-| `id` | int | primary key |
-| `nama` | text | nama komoditas, unik — TODO: aturan duplikat |
-| `satuan` | text | mis. `kg`, `liter` |
-
-TODO: kolom tambahan (kategori, deskripsi) bila dibutuhkan.
+| `id` | bigint | primary key |
+| `nama` | text | wajib, tidak boleh kosong, unik tanpa membedakan huruf besar/kecil dan spasi tepi (`Beras Medium` = ` beras medium `) |
+| `satuan` | text | wajib, mis. `kg`, `liter` |
 
 ### provinsi
 
-| Kolom | Tipe | Keterangan |
+| Kolom | Tipe | Aturan |
 |---|---|---|
-| `id` | int | primary key |
-| `nama` | text | nama provinsi, unik |
+| `id` | bigint | primary key |
+| `kode` | char(2) | kode wilayah BPS dua digit (`31` = DKI Jakarta), unik. Dipakai untuk mencocokkan GeoJSON peta (tiket #10) |
+| `nama` | text | wajib, unik tanpa membedakan huruf besar/kecil |
 
-TODO: kolom tambahan (koordinat, kode wilayah) bila dibutuhkan peta.
+Diisi lewat `supabase/seed.sql` (tiket #2). Tidak ada yang bisa menulis provinsi dari aplikasi.
 
 ### pasar
 
-| Kolom | Tipe | Keterangan |
+| Kolom | Tipe | Aturan |
 |---|---|---|
-| `id` | int | primary key |
-| `nama` | text | nama pasar |
-| `provinsi_id` | int | foreign key → `provinsi.id` |
-
-TODO: kolom tambahan (kota, alamat).
+| `id` | bigint | primary key |
+| `nama` | text | wajib, unik per provinsi tanpa membedakan huruf besar/kecil |
+| `provinsi_id` | bigint | wajib, foreign key ke `provinsi.id` |
+| `kota` | text | opsional |
 
 ### harga_harian
 
-| Kolom | Tipe | Keterangan |
+| Kolom | Tipe | Aturan |
 |---|---|---|
-| `id` | int | primary key |
-| `komoditas_id` | int | foreign key → `komoditas.id` |
-| `provinsi_id` | int | foreign key → `provinsi.id` |
-| `pasar_id` | int | foreign key → `pasar.id` — TODO: konfirmasi wajib atau opsional |
-| `tanggal` | date | tanggal pencatatan |
-| `harga` | int | harga dalam rupiah, `> 0` |
+| `id` | bigint | primary key |
+| `komoditas_id` | bigint | wajib, foreign key ke `komoditas.id` |
+| `provinsi_id` | bigint | wajib, foreign key ke `provinsi.id` |
+| `pasar_id` | bigint | **opsional**. `null` berarti harga rata-rata tingkat provinsi. Kalau diisi, pasar harus berada di `provinsi_id` yang sama (foreign key komposit ke `pasar (id, provinsi_id)`) |
+| `tanggal` | date | wajib, tidak boleh di masa depan (BR-02) |
+| `harga` | integer | wajib, rupiah, `> 0` (BR-01) |
+| `dibuat_oleh` | uuid | diisi otomatis dari user yang login saat insert; nilai dari payload diabaikan dan tidak berubah saat update |
 
-TODO: indeks untuk query per komoditas + rentang tanggal; constraint unik (satu harga per komoditas+pasar+tanggal).
+Satu harga per kombinasi `komoditas_id + provinsi_id + pasar_id + tanggal` (`unique nulls not distinct`, jadi harga tingkat provinsi juga hanya satu per hari). Kalau mau mengoreksi, `update` baris yang ada, jangan insert lagi.
 
-## Relasi
+"Masa depan" dihitung dengan tanggal zona WIT (`Asia/Jayapura`), zona paling timur, supaya petugas di Papua tidak ditolak saat tanggal UTC/WIB masih tertinggal. Validasi di form (tiket #13) sebaiknya memakai aturan yang sama.
 
-- `pasar` milik satu `provinsi`.
-- `harga_harian` menunjuk satu `komoditas`, satu `provinsi`, dan satu `pasar`.
-- Agregasi (rata-rata nasional, harga tertinggi/terendah per provinsi) dihitung dari `harga_harian`.
+Indeks: `(komoditas_id, tanggal)`, `(provinsi_id, tanggal)`, `(pasar_id)`.
+
+### profil
+
+| Kolom | Tipe | Aturan |
+|---|---|---|
+| `user_id` | uuid | primary key, foreign key ke `auth.users.id`, ikut terhapus bila user dihapus |
+| `nama` | text | wajib |
+| `peran` | enum `peran` | `admin` atau `petugas`, default `petugas` |
+
+Akun yang berhasil login tapi tidak punya baris profil **tidak bisa menulis apa pun**. Jadi pendaftaran akun liar tidak memberi akses tulis.
+
+## Relasi dan penghapusan
+
+- `pasar` milik satu `provinsi`. `harga_harian` menunjuk satu `komoditas`, satu `provinsi`, dan nol atau satu `pasar`.
+- Semua foreign key ke data master memakai `on delete restrict`: komoditas, provinsi, atau pasar yang masih punya harga tidak bisa dihapus. Halaman kelola (tiket #14) harus menampilkan pesan yang jelas untuk kasus ini.
+- Agregasi (rata-rata nasional, tertinggi/terendah per provinsi) dihitung dari `harga_harian`, tidak disimpan.
 
 ## RLS (Row Level Security)
 
-TODO — selesaikan di tiket #1:
+RLS aktif di semua tabel. Fungsi `public.peran_saya()` mengembalikan peran user yang sedang login (atau `null`).
 
-- Publik (anon): hanya `SELECT`.
-- User login (petugas/admin): boleh `INSERT` dan `UPDATE` di `harga_harian`, `komoditas`, `pasar`.
-- Kebijakan `DELETE` dan peran `admin` vs `petugas` belum ditentukan.
+| Tabel | Publik (anon) | Login tanpa profil | Petugas | Admin |
+|---|---|---|---|---|
+| komoditas | baca | baca | baca | baca, tambah, ubah, hapus |
+| provinsi | baca | baca | baca | baca |
+| pasar | baca | baca | baca | baca, tambah, ubah, hapus |
+| harga_harian | baca | baca | baca, tambah, ubah | baca, tambah, ubah, hapus |
+| profil | tidak ada | profil sendiri | profil sendiri | semua profil |
+
+Profil tidak bisa ditulis dari aplikasi. Admin mengelola akun di dashboard Supabase:
+
+1. Authentication > Users > **Add user** (email + password). Matikan "Allow new users to sign up" di Authentication > Sign In / Providers.
+2. Buka SQL editor, lalu jalankan:
+   ```sql
+   insert into public.profil (user_id, nama, peran)
+   select id, 'Nama Petugas', 'petugas' from auth.users where email = 'petugas@contoh.id';
+   ```
+
+Ini mengisi data, bukan mengubah schema, jadi boleh lewat dashboard.
+
+## Pengujian
+
+`supabase/tests/schema.test.ts` menjalankan semua migration di Postgres WASM (PGlite) dengan stub role `anon`/`authenticated` dan `auth.uid()`, lalu menguji tabel RLS di atas serta semua aturan data. Ikut jalan di `npm test` dan CI, tanpa Docker dan tanpa menyentuh database Supabase.
 
 ## Tipe TypeScript
 
-Tipe awal ada di `src/types.ts`: `Komoditas`, `Provinsi`, `HargaHarian`. Tipe `Pasar` belum ada — TODO, ditambahkan di tiket #1. Kontrak tipe dan fungsi ada di `docs/CONTRACT.md`.
+`src/types.ts` memuat `Komoditas`, `Provinsi`, `Pasar`, `HargaHarian`, `Peran`, dan `Profil`, sesuai tabel di atas. Kontrak fungsi akses data ada di `docs/CONTRACT.md`.

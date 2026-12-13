@@ -10,11 +10,11 @@ export const komoditas: Komoditas[] = [
 ]
 
 export const provinsi: Provinsi[] = [
-  { id: 1, nama: 'DKI Jakarta' },
-  { id: 2, nama: 'Jawa Barat' },
-  { id: 3, nama: 'Jawa Timur' },
-  { id: 4, nama: 'Bali' },
-  { id: 5, nama: 'Sumatera Utara' },
+  { id: 1, kode: '31', nama: 'DKI Jakarta' },
+  { id: 2, kode: '32', nama: 'Jawa Barat' },
+  { id: 3, kode: '35', nama: 'Jawa Timur' },
+  { id: 4, kode: '51', nama: 'Bali' },
+  { id: 5, kode: '12', nama: 'Sumatera Utara' },
 ]
 
 const hargaDasar: Record<number, number> = { 1: 13500, 2: 45000, 3: 38000, 4: 16000, 5: 17500 }
@@ -26,6 +26,7 @@ export const hargaHarian: HargaHarian[] = tanggal.flatMap((tgl, t) =>
       id: t * 100 + k.id * 10 + p.id,
       komoditas_id: k.id,
       provinsi_id: p.id,
+      pasar_id: null,
       tanggal: tgl,
       harga: Math.round(hargaDasar[k.id] * (1 + ((p.id - 3) * 0.03) + t * 0.005)),
     })),
