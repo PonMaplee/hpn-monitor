@@ -15,19 +15,36 @@ export interface Komoditas {
 
 export interface Provinsi {
   id: number
+  kode: string      // kode wilayah BPS dua digit, mis. '31'
   nama: string
+}
+
+export interface Pasar {
+  id: number
+  nama: string
+  provinsi_id: number
+  kota: string | null
 }
 
 export interface HargaHarian {
   id: number
   komoditas_id: number
   provinsi_id: number
+  pasar_id: number | null  // null = harga rata-rata tingkat provinsi
   tanggal: string   // YYYY-MM-DD
-  harga: number     // rupiah, integer
+  harga: number     // rupiah, integer > 0
+}
+
+export type Peran = 'admin' | 'petugas'
+
+export interface Profil {
+  user_id: string
+  nama: string
+  peran: Peran
 }
 ```
 
-TODO — tiket #1: tambah `Pasar { id, nama, provinsi_id }` dan sesuaikan `HargaHarian` bila `pasar_id` jadi wajib.
+Aturan kolom, relasi, dan hak akses per peran ada di `docs/DATA-MODEL.md`.
 
 ## Fungsi akses data (`src/lib/api.ts`)
 
