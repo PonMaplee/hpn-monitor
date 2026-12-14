@@ -1,20 +1,25 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import Layout from './components/Layout'
+import NotFound from './pages/NotFound'
 
-function Placeholder({ judul }: { judul: string }) {
+function Placeholder({ judul, tiket }: { judul: string; tiket: number }) {
   return (
-    <main className="p-6">
-      <h1 className="text-2xl font-bold">{judul}</h1>
-      <p className="text-gray-500">Belum dikerjakan. Lihat tiket di GitHub Issues.</p>
-    </main>
+    <section>
+      <h1 className="text-[28px] font-bold leading-tight">{judul}</h1>
+      <p className="mt-2 text-tinta-redup">Halaman ini belum dibuat. Isinya dikerjakan di tiket #{tiket}.</p>
+    </section>
   )
 }
 
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<Placeholder judul="Monitoring Harga Pangan Nasional" />} />
-      <Route path="/provinsi" element={<Placeholder judul="Harga per Provinsi" />} />
-      <Route path="/input" element={<Placeholder judul="Input Harga" />} />
+      <Route element={<Layout />}>
+        <Route path="/" element={<Placeholder judul="Monitoring Harga Pangan Nasional" tiket={6} />} />
+        <Route path="/provinsi" element={<Placeholder judul="Harga per Provinsi" tiket={9} />} />
+        <Route path="/input" element={<Placeholder judul="Input Harga" tiket={13} />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
     </Routes>
   )
 }
