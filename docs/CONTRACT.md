@@ -48,19 +48,28 @@ Aturan kolom, relasi, dan hak akses per peran ada di `docs/DATA-MODEL.md`.
 
 ## Fungsi akses data (`src/lib/api.ts`)
 
-TODO — tiket #2 menyediakan implementasi. Kontrak yang dijanjikan:
-
 ```ts
-getKomoditas(): Promise<Komoditas[]>
-getProvinsi(): Promise<Provinsi[]>
-getHarga(filter: HargaFilter): Promise<HargaHarian[]>
+interface HargaFilter {
+  komoditasId?: number
+  provinsiId?: number
+  pasarId?: number | null  // undefined = semua; null = hanya harga tingkat provinsi
+  tanggalMulai?: string    // YYYY-MM-DD, inklusif
+  tanggalAkhir?: string    // YYYY-MM-DD, inklusif
+}
+
+getKomoditas(): Promise<Komoditas[]>               // urut nama
+getProvinsi(): Promise<Provinsi[]>                 // urut kode BPS (barat ke timur)
+getHarga(filter?: HargaFilter): Promise<HargaHarian[]>  // urut tanggal, lalu id
 ```
 
-`HargaFilter` memuat minimal: `komoditasId?`, `provinsiId?`, `tanggalMulai?`, `tanggalAkhir?`. Bentuk pastinya ditetapkan di tiket #2.
+- Semua fungsi melempar `Error` berpesan `Gagal memuat data dari Supabase: ...` kalau query gagal. Layar menangkapnya dan menampilkan pesan, bukan layar kosong.
+- `getHarga` mengambil data per halaman 1000 baris sampai habis, karena Supabase diam-diam memotong hasil di 1000 baris. Tetap kirim rentang tanggal kalau tidak butuh semua riwayat.
+- `saringHarga(data, filter)` adalah logika filter murni yang dipakai jalur mock; boleh dipakai ulang di layar.
+- Untuk test, `buatApi(client)` membuat set fungsi yang sama dengan client tertentu (`null` = mock).
 
 ## Fallback mock (`src/mocks/harga.ts`)
 
-Saat `VITE_SUPABASE_URL` atau `VITE_SUPABASE_ANON_KEY` kosong, `api.ts` mengembalikan data dari mock. Mock memuat 5 komoditas pokok, 5 provinsi contoh, dan 7 hari `hargaHarian`. Mock adalah data contoh; jangan dipakai sebagai angka laporan asli.
+Saat `VITE_SUPABASE_URL` atau `VITE_SUPABASE_ANON_KEY` kosong, `api.ts` mengembalikan data dari mock dengan urutan dan filter yang sama seperti Supabase. Nama komoditas dan kode/nama provinsi di mock sama dengan `supabase/seed.sql` (dijaga oleh `supabase/tests/seed.test.ts`). Mock memuat 5 komoditas pokok, 5 provinsi contoh, dan 7 hari `hargaHarian`. Mock adalah data contoh; jangan dipakai sebagai angka laporan asli.
 
 ## Format (`src/lib/format.ts`)
 

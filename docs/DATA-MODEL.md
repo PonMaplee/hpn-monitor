@@ -7,11 +7,12 @@ provinsi 1 ──< pasar
 provinsi 1 ──< harga_harian >── 1 komoditas
 pasar    1 ──< harga_harian      (opsional, pasar harus di provinsi yang sama)
 auth.users 1 ── 1 profil         (peran admin / petugas)
+auth.users 1 ──< harga_harian    (dibuat_oleh, opsional)
 ```
 
 ## Tabel
 
-Semua `id` bertipe `bigint` identity (di TypeScript `number`). Kolom `dibuat_pada` (`timestamptz`, default `now()`) ada di komoditas, pasar, harga_harian, dan profil, tapi tidak dimasukkan ke tipe TypeScript karena tidak dipakai layar.
+Semua `id` bertipe `bigint` identity (di TypeScript `number`). Kolom audit `dibuat_pada` (`timestamptz`, default `now()`, ada di komoditas, pasar, harga_harian, profil) dan `harga_harian.dibuat_oleh` sengaja tidak dimasukkan ke tipe TypeScript dan tidak di-select oleh `api.ts`, karena tidak dipakai layar. Tambahkan ke tipe dan kolom select kalau nanti ada layar riwayat input.
 
 ### komoditas
 
@@ -29,7 +30,7 @@ Semua `id` bertipe `bigint` identity (di TypeScript `number`). Kolom `dibuat_pad
 | `kode` | char(2) | kode wilayah BPS dua digit (`31` = DKI Jakarta), unik. Dipakai untuk mencocokkan GeoJSON peta (tiket #10) |
 | `nama` | text | wajib, unik tanpa membedakan huruf besar/kecil |
 
-Diisi lewat `supabase/seed.sql` (tiket #2). Tidak ada yang bisa menulis provinsi dari aplikasi.
+Diisi lewat `supabase/seed.sql`: 38 provinsi dengan kode BPS. Tidak ada yang bisa menulis provinsi dari aplikasi.
 
 ### pasar
 
@@ -71,6 +72,7 @@ Akun yang berhasil login tapi tidak punya baris profil **tidak bisa menulis apa 
 ## Relasi dan penghapusan
 
 - `pasar` milik satu `provinsi`. `harga_harian` menunjuk satu `komoditas`, satu `provinsi`, dan nol atau satu `pasar`.
+- `harga_harian.dibuat_oleh` menunjuk `auth.users.id` dengan `on delete set null`: menghapus akun petugas tidak menghapus harga yang pernah dia input.
 - Semua foreign key ke data master memakai `on delete restrict`: komoditas, provinsi, atau pasar yang masih punya harga tidak bisa dihapus. Halaman kelola (tiket #14) harus menampilkan pesan yang jelas untuk kasus ini.
 - Agregasi (rata-rata nasional, tertinggi/terendah per provinsi) dihitung dari `harga_harian`, tidak disimpan.
 
@@ -97,9 +99,21 @@ Profil tidak bisa ditulis dari aplikasi. Admin mengelola akun di dashboard Supab
 
 Ini mengisi data, bukan mengubah schema, jadi boleh lewat dashboard.
 
+## Data awal (seed)
+
+`supabase/seed.sql` berisi 38 provinsi dan 13 komoditas pokok, tanpa data harga. Aman dijalankan ulang (`on conflict do nothing`). Ke project Supabase, admin menjalankan (CLI v3 menargetkan database lokal kalau `--remote` tidak ditulis):
+
+```powershell
+supabase link --project-ref tgspcylmvtiemfgioywh   # sekali saja, minta password database
+supabase db push --remote --dry-run                # cek migration yang akan dijalankan
+supabase db push --remote --include-seed
+```
+
+Kalau seed tidak ikut terisi, tempel isi `supabase/seed.sql` ke SQL editor Supabase. Ini mengisi data, bukan mengubah schema.
+
 ## Pengujian
 
-`supabase/tests/schema.test.ts` menjalankan semua migration di Postgres WASM (PGlite) dengan stub role `anon`/`authenticated` dan `auth.uid()`, lalu menguji tabel RLS di atas serta semua aturan data. Ikut jalan di `npm test` dan CI, tanpa Docker dan tanpa menyentuh database Supabase.
+`supabase/tests/seed.test.ts` memastikan seed valid terhadap schema, bisa dijalankan ulang, dan cocok dengan mock. `supabase/tests/schema.test.ts` menjalankan semua migration di Postgres WASM (PGlite) dengan stub role `anon`/`authenticated` dan `auth.uid()`, lalu menguji tabel RLS di atas serta semua aturan data. Ikut jalan di `npm test` dan CI, tanpa Docker dan tanpa menyentuh database Supabase.
 
 ## Tipe TypeScript
 
