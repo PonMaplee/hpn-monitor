@@ -24,7 +24,11 @@ export default function AuthProvider({
 
   useEffect(() => {
     if (!client) return
-    const { data } = client.auth.onAuthStateChange((_event, sesiBaru) => setSesi(sesiBaru))
+    const { data } = client.auth.onAuthStateChange((_event, sesiBaru) => {
+      setSesi(sesiBaru)
+      // Bersihkan profil saat logout supaya login ulang tidak memakai peran lama.
+      if (!sesiBaru) setProfil(null)
+    })
     return () => data.subscription.unsubscribe()
   }, [client])
 
@@ -61,7 +65,10 @@ export default function AuthProvider({
   )
 
   const keluar = useCallback(async () => {
-    await client?.auth.signOut()
+    if (!client) return
+    const { error } = await client.auth.signOut()
+    // Kalau jaringan gagal, tetap bersihkan sesi lokal supaya tidak tampak masih login.
+    if (error) await client.auth.signOut({ scope: 'local' })
   }, [client])
 
   const nilai = useMemo<Auth>(() => {
