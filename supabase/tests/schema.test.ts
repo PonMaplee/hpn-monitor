@@ -1,15 +1,13 @@
 // @vitest-environment node
-import { PGlite } from '@electric-sql/pglite'
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import type { PGlite } from '@electric-sql/pglite'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { buatDb } from './db'
 
 const ADMIN = '00000000-0000-0000-0000-00000000000a'
 const PETUGAS = '00000000-0000-0000-0000-00000000000b'
 const TANPA_PROFIL = '00000000-0000-0000-0000-00000000000c'
 
-const folderMigrasi = join(import.meta.dirname, '..', 'migrations')
-const db = new PGlite()
+let db: PGlite
 
 type Peran = 'anon' | 'authenticated'
 
@@ -29,20 +27,7 @@ const tambahHargaSebagai = (peran: Peran, uid: string | null, nilai: string) =>
 const tambahHarga = (nilai: string) => tambahHargaSebagai('authenticated', ADMIN, nilai)
 
 beforeAll(async () => {
-  // Stub minimal dari role dan schema auth yang disediakan Supabase
-  await db.exec(`
-    create role anon nologin;
-    create role authenticated nologin;
-    create schema auth;
-    grant usage on schema auth to anon, authenticated;
-    create table auth.users (id uuid primary key);
-    create function auth.uid() returns uuid language sql stable as
-      $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-    grant execute on function auth.uid() to anon, authenticated;
-  `)
-  for (const file of readdirSync(folderMigrasi).filter((f) => f.endsWith('.sql')).sort()) {
-    await db.exec(readFileSync(join(folderMigrasi, file), 'utf8'))
-  }
+  db = await buatDb()
   await db.exec(`
     insert into auth.users values ('${ADMIN}'), ('${PETUGAS}'), ('${TANPA_PROFIL}');
     insert into public.profil (user_id, nama, peran) values ('${ADMIN}', 'Admin', 'admin'), ('${PETUGAS}', 'Petugas', 'petugas');
