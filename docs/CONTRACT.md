@@ -67,6 +67,20 @@ getHarga(filter?: HargaFilter): Promise<HargaHarian[]>  // urut tanggal, lalu id
 - `saringHarga(data, filter)` adalah logika filter murni yang dipakai jalur mock; boleh dipakai ulang di layar.
 - Untuk test, `buatApi(client)` membuat set fungsi yang sama dengan client tertentu (`null` = mock).
 
+## Login (`src/lib/auth.ts`)
+
+```ts
+const { status, peran, email, nama, masuk, keluar } = useAuth()
+// status: 'memuat' | 'keluar' | 'masuk'
+// peran: 'admin' | 'petugas' | null  (null = login tapi belum punya profil)
+// masuk(email, password): Promise<string | null>  (null = berhasil, string = pesan error siap tampil)
+```
+
+- `AuthProvider` (`src/components/AuthProvider.tsx`) membungkus aplikasi di `App.tsx` dan membaca peran dari tabel `profil`.
+- Halaman yang butuh login dibungkus route `<RuteTerlindung />` (login + punya profil) atau `<RuteTerlindung peran="admin" />` di `App.tsx`. Halaman di dalamnya tidak perlu memeriksa login lagi.
+- Tanpa `.env`, halaman login menjelaskan Supabase belum diatur; tidak ada jalan pintas login. Untuk mencoba `/input` atau `/kelola` di lokal, minta admin membuatkan akun petugas.
+- Di test, bungkus dengan `<AuthContext.Provider value={{ ...authKeluar, status: 'masuk', peran: 'petugas' }}>` (contoh di `src/components/auth.test.tsx`).
+
 ## Fallback mock (`src/mocks/harga.ts`)
 
 Saat `VITE_SUPABASE_URL` atau `VITE_SUPABASE_ANON_KEY` kosong, `api.ts` mengembalikan data dari mock dengan urutan dan filter yang sama seperti Supabase. Nama komoditas dan kode/nama provinsi di mock sama dengan `supabase/seed.sql` (dijaga oleh `supabase/tests/seed.test.ts`). Mock memuat 5 komoditas pokok, 5 provinsi contoh, dan 7 hari `hargaHarian`. Mock adalah data contoh; jangan dipakai sebagai angka laporan asli.
