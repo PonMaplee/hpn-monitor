@@ -89,9 +89,21 @@ Saat `VITE_SUPABASE_URL` atau `VITE_SUPABASE_ANON_KEY` kosong, `api.ts` mengemba
 
 ```ts
 export function formatRupiah(nilai: number): string
+export function formatPersen(nilai: number): string   // nilai mutlak, satu desimal, contoh `2,1%`
+export function formatTanggal(iso: string): string    // `2026-12-13` menjadi `13 Des 2026`
 ```
 
-Memformat angka ke Rupiah tanpa desimal, contoh `Rp 13.500`. Format tanggal bila dibutuhkan ditambahkan di sini, bukan di komponen.
+Memformat angka ke Rupiah tanpa desimal, contoh `Rp 13.500`. Tanda naik atau turun tidak ditulis di `formatPersen`; layar yang menambah panah.
+
+## Ringkasan harga (`src/lib/ringkasan.ts`)
+
+```ts
+rataRata(nilai: number[]): number | null                 // dibulatkan ke rupiah; null jika kosong
+persenPerubahan(sekarang: number, sebelumnya: number | null): number | null
+susunRingkasan(komoditas, harga): RingkasanHari | null
+```
+
+`susunRingkasan` memakai hanya baris `pasar_id === null` (rata-rata tingkat provinsi). Tanggal yang dipakai adalah tanggal terakhir yang ada di data, lalu dibanding tanggal sebelumnya yang juga ada. Harga pasar tidak masuk hitungan. Hasil `null` berarti belum ada harga provinsi.
 
 ## Aturan pemakaian
 

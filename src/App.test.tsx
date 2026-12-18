@@ -11,13 +11,15 @@ function renderDi(path: string) {
 }
 
 describe('AppRoutes', () => {
-  it('menampilkan halaman utama', () => {
+  it('menampilkan halaman utama', async () => {
     renderDi('/')
     expect(screen.getByRole('heading', { name: /Monitoring Harga Pangan Nasional/ })).toBeInTheDocument()
+    expect(await screen.findByText(/Rata-rata tingkat provinsi/)).toBeInTheDocument()
   })
 
-  it('navbar memuat menu Dashboard, Provinsi, dan Input', () => {
+  it('navbar memuat menu Dashboard, Provinsi, dan Input', async () => {
     renderDi('/')
+    await screen.findByRole('heading', { name: 'Harga hari ini' })
     const nav = screen.getByRole('navigation', { name: 'Menu utama' })
     const links = within(nav).getAllByRole('link')
     expect(links.map((link) => link.textContent)).toEqual(['Dashboard', 'Provinsi', 'Input'])
@@ -31,8 +33,9 @@ describe('AppRoutes', () => {
     expect(within(nav).getByRole('link', { name: 'Dashboard' })).not.toHaveAttribute('aria-current')
   })
 
-  it('pindah halaman saat menu diklik', () => {
+  it('pindah halaman saat menu diklik', async () => {
     renderDi('/')
+    await screen.findByRole('heading', { name: 'Harga hari ini' })
     const nav = screen.getByRole('navigation', { name: 'Menu utama' })
 
     fireEvent.click(within(nav).getByRole('link', { name: 'Input' }))
@@ -42,13 +45,13 @@ describe('AppRoutes', () => {
     expect(screen.getByRole('heading', { name: 'Harga per Provinsi' })).toBeInTheDocument()
   })
 
-  it('menampilkan halaman 404 untuk alamat yang tidak dikenal', () => {
+  it('menampilkan halaman 404 untuk alamat yang tidak dikenal', async () => {
     renderDi('/tidak-ada')
     expect(screen.getByRole('heading', { name: 'Halaman tidak ditemukan' })).toBeInTheDocument()
     expect(screen.getByText('/tidak-ada')).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Menu utama' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('link', { name: 'Buka Dashboard' }))
-    expect(screen.getByRole('heading', { name: /Monitoring Harga Pangan Nasional/ })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Monitoring Harga Pangan Nasional/ })).toBeInTheDocument()
   })
 })

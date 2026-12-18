@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import AuthProvider from './components/AuthProvider'
 import Layout from './components/Layout'
 import RuteTerlindung from './components/RuteTerlindung'
+import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
 import NotFound from './pages/NotFound'
 
@@ -18,7 +19,7 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route path="/" element={<Placeholder judul="Monitoring Harga Pangan Nasional" tiket={6} />} />
+        <Route path="/" element={<Dashboard />} />
         <Route path="/provinsi" element={<Placeholder judul="Harga per Provinsi" tiket={9} />} />
         <Route path="/login" element={<Login />} />
         <Route element={<RuteTerlindung />}>

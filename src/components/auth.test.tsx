@@ -121,15 +121,17 @@ describe('halaman login', () => {
 })
 
 describe('navbar', () => {
-  it('menampilkan tautan Masuk saat belum login', () => {
+  it('menampilkan tautan Masuk saat belum login', async () => {
     renderDengan({}, '/')
     expect(screen.getByRole('link', { name: 'Masuk' })).toHaveAttribute('href', '/login')
+    await screen.findByRole('heading', { name: 'Harga hari ini' })
   })
 
-  it('menampilkan nama dan tombol Keluar saat login', () => {
+  it('menampilkan nama dan tombol Keluar saat login', async () => {
     const keluar = vi.fn(async () => {})
     renderDengan({ status: 'masuk', peran: 'petugas', nama: 'Petugas Bali', keluar }, '/')
     expect(screen.getByText('Petugas Bali')).toBeInTheDocument()
+    await screen.findByRole('heading', { name: 'Harga hari ini' })
     fireEvent.click(screen.getByRole('button', { name: 'Keluar' }))
     expect(keluar).toHaveBeenCalled()
   })
