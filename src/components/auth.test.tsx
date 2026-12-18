@@ -160,7 +160,7 @@ describe('AuthProvider', () => {
         signInWithPassword: vi.fn(async () => ({
           error: { message: 'Invalid login credentials', code: 'invalid_credentials' },
         })),
-        signOut: vi.fn(async () => ({ error: null })),
+        signOut: vi.fn(async () => ({ error: null as { message: string } | null })),
       },
       from: vi.fn(() => ({
         select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: profil, error: null }) }) }),
@@ -220,5 +220,65 @@ describe('AuthProvider', () => {
     await expect(tangkapan.auth.masuk('a@contoh.id', 'x')).resolves.toBe('Email atau kata sandi salah.')
     await tangkapan.auth.keluar()
     expect(palsu.client.auth.signOut).toHaveBeenCalled()
+  })
+
+  it('membersihkan peran saat logout supaya login ulang tidak memakai peran lama', async () => {
+    // Profil dimuat lewat promise yang bisa ditahan, supaya state "memuat" bisa diamati.
+    let kirim: (event: string, sesi: Session | null) => void = () => {}
+    let lepaskan: (() => void) | null = null
+    const client = {
+      auth: {
+        onAuthStateChange: (cb: typeof kirim) => {
+          kirim = cb
+          return { data: { subscription: { unsubscribe: vi.fn() } } }
+        },
+        signInWithPassword: vi.fn(),
+        signOut: vi.fn(async () => ({ error: null })),
+      },
+      from: vi.fn(() => ({
+        select: () => ({
+          eq: () => ({
+            maybeSingle: () =>
+              new Promise((resolve) => {
+                lepaskan = () => resolve({ data: { nama: 'Admin', peran: 'admin' }, error: null })
+              }),
+          }),
+        }),
+      })),
+    }
+    const sesi = { user: { id: 'u1', email: 'u1@contoh.id' } } as unknown as Session
+    render(
+      <AuthProvider client={client as unknown as SupabaseClient}>
+        <Pengintip />
+      </AuthProvider>,
+    )
+
+    act(() => kirim('SIGNED_IN', sesi))
+    act(() => lepaskan?.())
+    expect(await screen.findByText('masuk|admin|u1@contoh.id')).toBeInTheDocument()
+
+    act(() => kirim('SIGNED_OUT', null))
+    expect(screen.getByText('keluar|-|-')).toBeInTheDocument()
+
+    // Login ulang akun yang sama: sebelum profil baru tiba, tidak boleh ada peran lama.
+    act(() => kirim('SIGNED_IN', sesi))
+    expect(screen.getByText('memuat|-|u1@contoh.id')).toBeInTheDocument()
+    act(() => lepaskan?.())
+    expect(await screen.findByText('masuk|admin|u1@contoh.id')).toBeInTheDocument()
+  })
+
+  it('keluar() membersihkan sesi lokal kalau signOut gagal', async () => {
+    const palsu = klienPalsu(null)
+    palsu.client.auth.signOut
+      .mockResolvedValueOnce({ error: { message: 'Failed to fetch' } })
+      .mockResolvedValueOnce({ error: null })
+    render(
+      <AuthProvider client={palsu.client as unknown as SupabaseClient}>
+        <Pengintip />
+      </AuthProvider>,
+    )
+    await tangkapan.auth.keluar()
+    expect(palsu.client.auth.signOut).toHaveBeenCalledTimes(2)
+    expect(palsu.client.auth.signOut).toHaveBeenLastCalledWith({ scope: 'local' })
   })
 })
