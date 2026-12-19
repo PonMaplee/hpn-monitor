@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { getHarga, getKomoditas } from '../lib/api'
 import { formatPersen, formatRupiah, formatTanggal } from '../lib/format'
 import { susunRingkasan, type RingkasanHari } from '../lib/ringkasan'
+import TrenHarga from '../components/TrenHarga'
+import type { HargaHarian, Komoditas } from '../types'
 
 type Status = 'memuat' | 'siap' | 'kosong' | 'galat'
 
@@ -16,6 +18,8 @@ export default function Dashboard() {
   const [status, setStatus] = useState<Status>('memuat')
   const [pesan, setPesan] = useState('')
   const [ringkasan, setRingkasan] = useState<RingkasanHari | null>(null)
+  const [daftarKomoditas, setDaftarKomoditas] = useState<Komoditas[]>([])
+  const [hargaProvinsi, setHargaProvinsi] = useState<HargaHarian[]>([])
 
   useEffect(() => {
     let batal = false
@@ -23,6 +27,8 @@ export default function Dashboard() {
       .then(([daftar, harga]) => {
         if (batal) return
         const hasil = susunRingkasan(daftar, harga)
+        setDaftarKomoditas(daftar)
+        setHargaProvinsi(harga)
         setRingkasan(hasil)
         setStatus(hasil ? 'siap' : 'kosong')
       })
@@ -37,7 +43,7 @@ export default function Dashboard() {
   }, [])
 
   return (
-    <section>
+    <section className="min-w-0 max-w-full">
       <h1 className="text-[28px] font-bold leading-tight">Monitoring Harga Pangan Nasional</h1>
       <h2 className="mt-6 text-xl font-semibold">Harga hari ini</h2>
 
@@ -65,33 +71,36 @@ export default function Dashboard() {
             Rata-rata tingkat provinsi, {formatTanggal(ringkasan.tanggal)}
             {ringkasan.sebelumnya ? `. Dibanding ${formatTanggal(ringkasan.sebelumnya)}` : ''}. Naik ditandai merah.
           </p>
-          <ul className="mt-4 flex gap-3 overflow-x-auto pb-2">
-            {ringkasan.label.map((item) => {
-              const arah = arahPerubahan(item.persen)
-              return (
-                <li key={item.id} className="min-w-52 shrink-0 border-b-2 border-kunyit bg-permukaan px-4 py-3">
-                  <p className="text-sm text-tinta-redup">{item.nama}</p>
-                  <p className="mt-1 text-[36px] font-bold leading-none tabular-nums">
-                    {formatRupiah(item.harga)}
-                    <span className="ml-1 text-sm font-normal text-tinta-redup">/{item.satuan}</span>
-                  </p>
-                  <p className={`mt-2 text-sm font-semibold tabular-nums ${arah.kelas}`}>
-                    {item.persen === null ? (
-                      arah.kata
-                    ) : (
-                      <>
-                        <span aria-hidden="true">{arah.simbol} </span>
-                        <span className="sr-only">{arah.kata} </span>
-                        {formatPersen(item.persen)}
-                      </>
-                    )}
-                  </p>
-                </li>
-              )
-            })}
-          </ul>
+          <div className="w-full min-w-0 max-w-full overflow-hidden [contain:paint]">
+            <ul className="mt-4 flex min-w-0 max-w-full gap-3 overflow-x-auto pb-2">
+              {ringkasan.label.map((item) => {
+                const arah = arahPerubahan(item.persen)
+                return (
+                  <li key={item.id} className="min-w-52 shrink-0 border-b-2 border-kunyit bg-permukaan px-4 py-3">
+                    <p className="text-sm text-tinta-redup">{item.nama}</p>
+                    <p className="mt-1 text-[36px] font-bold leading-none tabular-nums">
+                      {formatRupiah(item.harga)}
+                      <span className="ml-1 text-sm font-normal text-tinta-redup">/{item.satuan}</span>
+                    </p>
+                    <p className={`mt-2 text-sm font-semibold tabular-nums ${arah.kelas}`}>
+                      {item.persen === null ? (
+                        arah.kata
+                      ) : (
+                        <>
+                          <span aria-hidden="true">{arah.simbol} </span>
+                          <span className="sr-only">{arah.kata} </span>
+                          {formatPersen(item.persen)}
+                        </>
+                      )}
+                    </p>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
         </>
       )}
+      <TrenHarga status={status} komoditas={daftarKomoditas} harga={hargaProvinsi} />
     </section>
   )
 }

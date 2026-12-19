@@ -144,6 +144,12 @@ susunRingkasan(komoditas, harga): RingkasanHari | null
 - Peta memakai catatan terbaru yang sama dengan tabel untuk komoditas terpilih. Kode BPS menghubungkan harga ke geometri, dan provinsi yang tidak memiliki catatan tetap terlihat.
 - Geometri tampilan `src/pages/peta-indonesia.json` berasal dari [GeoJSON Indonesia 38 Provinsi, revisi 486e89c](https://github.com/ardian28/GeoJson-Indonesia-38-Provinsi/tree/486e89ca57c9f9910991dbf00afca26297b3baa3). Lisensi MIT upstream disalin ke `public/peta-indonesia-LICENSE.txt`. Koordinat lintang dan bujur diproyeksikan secara equirectangular ke bidang tampilan dan dibulatkan ke 0,1 unit SVG. Nama wilayah dipadankan dengan kode BPS pada `supabase/seed.sql`, termasuk provinsi hasil pemekaran Papua. Geometri ini untuk visualisasi harga.
 
+## Grafik tren harga (`src/lib/grafik.ts`)
+
+- `pilihTick(tanggal: string[], maksimal = 7): string[]` mengembalikan paling banyak tujuh tanggal yang tersebar merata untuk label sumbu. Jika tanggal melebihi batas, tanggal pertama dan terakhir tetap disertakan.
+- `susunSeriGrafik(daftar, harga)` membuat satu seri per komoditas dari rata-rata harga tingkat provinsi (`pasar_id === null`) pada setiap tanggal.
+- Titik seri berisi tanggal `YYYY-MM-DD` dan harga Rupiah integer; catatan pasar diabaikan.
+
 ## Aturan pemakaian
 
 - Harga selalu `number` rupiah; tanggal string `YYYY-MM-DD`.

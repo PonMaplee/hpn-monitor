@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, vi } from 'vitest'
 import { getHarga, getKomoditas } from '../lib/api'
 import Dashboard from './Dashboard'
@@ -26,11 +26,15 @@ describe('Dashboard', () => {
     render(<Dashboard />)
 
     expect(await screen.findByText('10,0%')).toBeInTheDocument()
-    const kartu = screen.getByText('Beras Medium').closest('li')
+    const ringkasan = screen.getByText('Harga hari ini').parentElement!
+    const kartu = ringkasan.querySelector('ul li')
     expect(kartu?.textContent?.replace(/\s/g, ' ')).toContain('Rp 11.000')
     expect(kartu?.textContent).toContain('Naik')
-    expect(screen.getByText(/13 Des 2026/)).toBeInTheDocument()
+    expect(ringkasan.textContent).toContain('13 Des 2026')
     expect(getHarga).toHaveBeenCalledWith({ pasarId: null })
+    expect(screen.getByRole('img', { name: 'Tren harga Beras Medium' })).toBeInTheDocument()
+    fireEvent.focus(screen.getByRole('group', { name: /Gunakan panah kiri dan kanan/ }))
+    expect(screen.getByRole('status')).toHaveTextContent('Beras Medium, 12 Des 2026: Rp')
   })
 
   it('menjelaskan saat belum ada harga', async () => {
