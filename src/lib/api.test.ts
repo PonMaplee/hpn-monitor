@@ -10,7 +10,7 @@ function klienPalsu(halaman: unknown[][], error: { message: string } | null = nu
   const panggilan: Panggilan[] = []
   let ke = 0
   const builder: Record<string, unknown> = {}
-  for (const metode of ['select', 'eq', 'is', 'gte', 'lte', 'order', 'range']) {
+  for (const metode of ['select', 'eq', 'is', 'gte', 'lte', 'order', 'range', 'insert']) {
     builder[metode] = (...argumen: unknown[]) => {
       panggilan.push([metode, ...argumen])
       return builder
@@ -43,6 +43,22 @@ describe('api tanpa Supabase (fallback mock)', () => {
 
   it('getHarga tanpa filter mengembalikan semua harga mock', async () => {
     expect(await api.getHarga()).toHaveLength(mock.hargaHarian.length)
+  })
+
+  it('getPasar tanpa Supabase mengembalikan daftar kosong', async () => {
+    expect(await api.getPasar(1)).toEqual([])
+  })
+
+  it('simpanHargaHarian tanpa Supabase menolak tanpa menulis mock', async () => {
+    await expect(
+      api.simpanHargaHarian({
+        komoditasId: 1,
+        provinsiId: 1,
+        pasarId: 1,
+        tanggal: '2026-12-13',
+        harga: 13500,
+      }),
+    ).rejects.toMatchObject({ code: 'KONEKSI_KOSONG' })
   })
 
   it('getHarga menyaring komoditas, provinsi, dan rentang tanggal (inklusif)', async () => {
@@ -144,5 +160,41 @@ describe('api dengan Supabase', () => {
     await expect(buatApi(client).getKomoditas()).rejects.toThrow(
       'Gagal memuat data dari Supabase: permission denied',
     )
+  })
+
+  it('getPasar menyaring provinsi dan mengurutkan nama', async () => {
+    const pasar = [{ id: 4, nama: 'Pasar uji', provinsi_id: 1, kota: null }]
+    const { client, panggilan } = klienPalsu([pasar])
+    expect(await buatApi(client).getPasar(1)).toEqual(pasar)
+    expect(panggilan).toEqual([
+      ['from', 'pasar'],
+      ['select', 'id, nama, provinsi_id, kota'],
+      ['eq', 'provinsi_id', 1],
+      ['order', 'nama'],
+    ])
+  })
+
+  it('simpanHargaHarian menulis payload tanpa dibuat_oleh', async () => {
+    const { client, panggilan } = klienPalsu([[]])
+    await buatApi(client).simpanHargaHarian({
+      komoditasId: 1,
+      provinsiId: 2,
+      pasarId: 3,
+      tanggal: '2026-12-13',
+      harga: 13500,
+    })
+    expect(panggilan).toEqual([
+      ['from', 'harga_harian'],
+      [
+        'insert',
+        {
+          komoditas_id: 1,
+          provinsi_id: 2,
+          pasar_id: 3,
+          tanggal: '2026-12-13',
+          harga: 13500,
+        },
+      ],
+    ])
   })
 })
