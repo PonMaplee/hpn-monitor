@@ -112,6 +112,13 @@ susunRingkasan(komoditas, harga): RingkasanHari | null
 - `urutkanHargaProvinsi(baris, { kolom, arah })` mengembalikan salinan baris terurut. Kolom berupa `'provinsi'` atau ID komoditas. Arah berupa `'ascending'` atau `'descending'`. Harga kosong selalu di akhir.
 - `rentangHargaProvinsi(baris)` mengembalikan harga terendah dan tertinggi per ID komoditas. Halaman menghitung rentang dari seluruh provinsi sebelum pencarian.
 
+## Peta harga provinsi (`src/lib/skala-harga.ts`)
+
+- `buatSkalaHarga(terendah, tertinggi)` membagi rentang Rupiah bulat menjadi maksimal lima kelas inklusif. Jika semua harga sama, hasilnya satu kelas berwarna tengah.
+- `warnaHarga(harga, skala)` mengembalikan warna kelas yang sesuai. Harga yang kosong atau di luar rentang memakai warna netral.
+- Peta memakai catatan terbaru yang sama dengan tabel untuk komoditas terpilih. Kode BPS menghubungkan harga ke geometri, dan provinsi yang tidak memiliki catatan tetap terlihat.
+- Geometri tampilan `src/pages/peta-indonesia.json` berasal dari [GeoJSON Indonesia 38 Provinsi, revisi 486e89c](https://github.com/ardian28/GeoJson-Indonesia-38-Provinsi/tree/486e89ca57c9f9910991dbf00afca26297b3baa3). Lisensi MIT upstream disalin ke `public/peta-indonesia-LICENSE.txt`. Koordinat lintang dan bujur diproyeksikan secara equirectangular ke bidang tampilan dan dibulatkan ke 0,1 unit SVG. Nama wilayah dipadankan dengan kode BPS pada `supabase/seed.sql`, termasuk provinsi hasil pemekaran Papua. Geometri ini untuk visualisasi harga.
+
 ## Aturan pemakaian
 
 - Harga selalu `number` rupiah; tanggal string `YYYY-MM-DD`.
