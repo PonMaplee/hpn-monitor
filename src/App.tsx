@@ -3,6 +3,7 @@ import AuthProvider from './components/AuthProvider'
 import Layout from './components/Layout'
 import RuteTerlindung from './components/RuteTerlindung'
 import Dashboard from './pages/Dashboard'
+import InputHarga from './pages/Input'
 import Login from './pages/Login'
 import NotFound from './pages/NotFound'
 import Provinsi from './pages/Provinsi'
@@ -24,7 +25,7 @@ export function AppRoutes() {
         <Route path="/provinsi" element={<Provinsi />} />
         <Route path="/login" element={<Login />} />
         <Route element={<RuteTerlindung />}>
-          <Route path="/input" element={<Placeholder judul="Input Harga" tiket={13} />} />
+          <Route path="/input" element={<InputHarga />} />
         </Route>
         <Route element={<RuteTerlindung peran="admin" />}>
           <Route path="/kelola" element={<Placeholder judul="Kelola Komoditas dan Pasar" tiket={14} />} />

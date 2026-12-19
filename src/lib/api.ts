@@ -1,7 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as mock from '../mocks/harga'
-import type { HargaHarian, Komoditas, Provinsi } from '../types'
+import type { HargaHarian, Komoditas, Pasar, Provinsi } from '../types'
+import { GagalSimpan, payloadHarga } from './simpan-harga'
 import { supabase } from './supabase'
+import type { HargaTervalidasi } from './validasi-harga'
 
 export interface HargaFilter {
   komoditasId?: number
@@ -16,6 +18,7 @@ export interface HargaFilter {
 export const UKURAN_HALAMAN = 1000
 
 const KOLOM_HARGA = 'id, komoditas_id, provinsi_id, pasar_id, tanggal, harga'
+const KOLOM_PASAR = 'id, nama, provinsi_id, kota'
 
 interface HasilQuery<T> {
   data: T[] | null
@@ -74,7 +77,24 @@ export function buatApi(client: SupabaseClient | null) {
     }
   }
 
-  return { getKomoditas, getProvinsi, getHarga }
+  async function getPasar(provinsiId: number): Promise<Pasar[]> {
+    if (!Number.isInteger(provinsiId) || provinsiId <= 0) return []
+    // Mock belum memuat pasar. Nama pasar tidak dikarang di sini.
+    if (!client) return []
+    return periksa<Pasar>(
+      await client.from('pasar').select(KOLOM_PASAR).eq('provinsi_id', provinsiId).order('nama'),
+    )
+  }
+
+  async function simpanHargaHarian(nilai: HargaTervalidasi): Promise<void> {
+    if (!client) {
+      throw new GagalSimpan('KONEKSI_KOSONG', 'Database belum terhubung')
+    }
+    const { error } = await client.from('harga_harian').insert(payloadHarga(nilai))
+    if (error) throw error
+  }
+
+  return { getKomoditas, getProvinsi, getHarga, getPasar, simpanHargaHarian }
 }
 
-export const { getKomoditas, getProvinsi, getHarga } = buatApi(supabase)
+export const { getKomoditas, getProvinsi, getHarga, getPasar, simpanHargaHarian } = buatApi(supabase)

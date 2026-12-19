@@ -60,12 +60,33 @@ interface HargaFilter {
 getKomoditas(): Promise<Komoditas[]>               // urut nama
 getProvinsi(): Promise<Provinsi[]>                 // urut kode BPS (barat ke timur)
 getHarga(filter?: HargaFilter): Promise<HargaHarian[]>  // urut tanggal, lalu id
+getPasar(provinsiId: number): Promise<Pasar[]>     // pasar satu provinsi, urut nama
+simpanHargaHarian(nilai: HargaTervalidasi): Promise<void>
 ```
 
-- Semua fungsi melempar `Error` berpesan `Gagal memuat data dari Supabase: ...` kalau query gagal. Layar menangkapnya dan menampilkan pesan, bukan layar kosong.
+- Semua fungsi baca melempar `Error` berpesan `Gagal memuat data dari Supabase: ...` kalau query gagal. Layar menangkapnya dan menampilkan pesan, bukan layar kosong.
 - `getHarga` mengambil data per halaman 1000 baris sampai habis, karena Supabase diam-diam memotong hasil di 1000 baris. Tetap kirim rentang tanggal kalau tidak butuh semua riwayat.
 - `saringHarga(data, filter)` adalah logika filter murni yang dipakai jalur mock; boleh dipakai ulang di layar.
 - Untuk test, `buatApi(client)` membuat set fungsi yang sama dengan client tertentu (`null` = mock).
+- `getPasar` tanpa Supabase mengembalikan daftar kosong, karena mock tidak memuat pasar dan nama pasar tidak dikarang.
+- `simpanHargaHarian` menulis ke `harga_harian`. `dibuat_oleh` tidak dikirim; trigger database mengisinya dari sesi. Tanpa Supabase, fungsi menolak dengan kode `KONEKSI_KOSONG` dan tidak menulis ke mock. Galat tulis dilempar apa adanya supaya `pesanGagalSimpan` bisa memetakan kodenya.
+
+## Validasi dan kirim harga (tiket #13)
+
+Logika murni, diuji unit. Layar `/input` tidak memanggil Supabase langsung.
+
+```ts
+validasiInputHarga(input: InputHargaMentah, sekarang?: Date): HasilValidasi
+tanggalHariIniWit(sekarang?: Date): string          // YYYY-MM-DD zona Asia/Jayapura
+tanggalKalenderValid(nilai: string): boolean        // menolak 2026-02-31 dan format selain YYYY-MM-DD
+bacaHarga(teks: string): { ok: true; nilai: number } | { ok: false; pesan: string }
+kirimHarga(nilai: HargaTervalidasi, simpan: (nilai: HargaTervalidasi) => Promise<void>): Promise<HasilKirim>
+pesanGagalSimpan(galat: GalatSimpan): string
+payloadHarga(nilai: HargaTervalidasi): BarisHargaHarian
+class GagalSimpan extends Error                    // code: string, dipakai simpanHargaHarian saat koneksi kosong
+```
+
+`HargaTervalidasi` memuat `komoditasId`, `provinsiId`, `pasarId` (semua wajib di form), `tanggal` (`YYYY-MM-DD`, tidak lewat dari hari ini zona WIT / `Asia/Jayapura`), dan `harga` (integer rupiah `> 0`, maksimal `2147483647`). Titik ribuan Indonesia (`13.500`) diterima. `pasar_id` di database boleh null untuk rata-rata provinsi; form ini mewajibkan pasar. `bacaHarga` menerima `13500` atau `13.500` dan menolak desimal, nol, dan nilai di atas `2147483647`.
 
 ## Login (`src/lib/auth.ts`)
 
