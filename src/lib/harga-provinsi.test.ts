@@ -1,11 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import { hargaHarian, komoditas, provinsi } from '../mocks/harga'
 import {
+  batasTanggalHargaProvinsi,
   buatBarisHargaProvinsi,
   cariHargaProvinsi,
   rentangHargaProvinsi,
   urutkanHargaProvinsi,
 } from './harga-provinsi'
+
+describe('batas tanggal harga provinsi', () => {
+  it.each([
+    ['2026-12-13', '2026-09-15'],
+    ['2024-03-01', '2023-12-03'],
+    ['2026-01-01', '2025-10-04'],
+  ])('menghitung 90 hari inklusif hingga %s', (tanggalAkhir, tanggalMulai) => {
+    expect(batasTanggalHargaProvinsi(tanggalAkhir)).toEqual({ tanggalMulai, tanggalAkhir })
+  })
+})
 
 const baris = buatBarisHargaProvinsi(provinsi, hargaHarian)
 const komoditasId = komoditas[0].id
