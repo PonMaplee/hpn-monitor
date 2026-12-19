@@ -5,6 +5,7 @@ import RuteTerlindung from './components/RuteTerlindung'
 import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
 import NotFound from './pages/NotFound'
+import Provinsi from './pages/Provinsi'
 
 function Placeholder({ judul, tiket }: { judul: string; tiket: number }) {
   return (
@@ -20,7 +21,7 @@ export function AppRoutes() {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Dashboard />} />
-        <Route path="/provinsi" element={<Placeholder judul="Harga per Provinsi" tiket={9} />} />
+        <Route path="/provinsi" element={<Provinsi />} />
         <Route path="/login" element={<Login />} />
         <Route element={<RuteTerlindung />}>
           <Route path="/input" element={<Placeholder judul="Input Harga" tiket={13} />} />
