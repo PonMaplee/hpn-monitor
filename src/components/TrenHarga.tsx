@@ -4,7 +4,7 @@ import { formatRupiah, formatTanggal } from '../lib/format'
 import type { HargaHarian, Komoditas } from '../types'
 
 type Status = 'memuat' | 'siap' | 'kosong' | 'galat'
-const warnaGaris = ['#1f3a5f', '#8e3a12', '#1e7a46', '#6a4c93', '#5b605c']
+const warnaGaris = ['var(--color-nila)', '#8e3a12', 'var(--color-turun)', '#6a4c93', 'var(--color-tinta-redup)']
 const lebar = 720
 const tinggi = 300
 const tepi = { atas: 20, kanan: 18, bawah: 46, kiri: 78 }
@@ -73,7 +73,7 @@ export default function TrenHarga({ status, komoditas, harga }: { status: Status
             <p className="mt-3 text-tinta-redup">Pilih setidaknya satu komoditas untuk melihat grafik.</p>
           ) : (
             <div
-              className="mt-3 min-w-0 max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nila"
+              className="mt-3 min-w-0 max-w-full overflow-x-auto"
               role="group"
               aria-label="Grafik tren harga. Gunakan panah kiri dan kanan untuk membaca titik data."
               tabIndex={0}
@@ -117,7 +117,7 @@ export default function TrenHarga({ status, komoditas, harga }: { status: Status
                 })}
                 {labelTanggal.map((tgl, index) => <text key={tgl} x={xUntuk(tgl)} y={tinggi - 12} textAnchor={index === 0 ? 'start' : index === labelTanggal.length - 1 ? 'end' : 'middle'} fill="var(--color-tinta-redup)" fontSize="12">{formatTanggal(tgl)}</text>)}
                 {aktif.map((item, index) => {
-                  const warna = seri.findIndex((s) => s.id === item.id) === 0 ? 'var(--color-nila)' : warnaGaris[seri.findIndex((s) => s.id === item.id) % warnaGaris.length]
+                  const warna = warnaGaris[index]
                   const koordinat = item.titik.map((titik) => `${xUntuk(titik.tanggal)},${posisiY(titik.harga, minimum, maksimum)}`).join(' ')
                   return <g key={item.id}>
                     {item.titik.length > 1 && <polyline points={koordinat} fill="none" stroke={warna} strokeWidth={index === 0 ? 3 : 1.5} opacity={index === 0 ? 1 : 0.7} />}
@@ -134,10 +134,7 @@ export default function TrenHarga({ status, komoditas, harga }: { status: Status
           )}
           {dataTitikAktif && <p className="mt-2 text-sm text-tinta" role="status" aria-live="polite">{dataTitikAktif.nama}, {formatTanggal(dataTitikAktif.tanggal)}: {formatRupiah(dataTitikAktif.harga)}/{dataTitikAktif.satuan}</p>}
           <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-            {aktif.map((item) => {
-              const warna = seri.findIndex((s) => s.id === item.id) === 0 ? 'var(--color-nila)' : warnaGaris[seri.findIndex((s) => s.id === item.id) % warnaGaris.length]
-              return <li key={item.id} className="flex items-center gap-2"><span aria-hidden="true" className="inline-block h-0.5 w-5" style={{ backgroundColor: warna }} />{item.nama}</li>
-            })}
+            {aktif.map((item, index) => <li key={item.id} className="flex items-center gap-2"><span aria-hidden="true" className="inline-block h-0.5 w-5" style={{ backgroundColor: warnaGaris[index] }} />{item.nama}</li>)}
           </ul>
         </>
       )}

@@ -24,6 +24,14 @@ describe('TrenHarga', () => {
     expect(screen.getByRole('checkbox', { name: 'Komoditas 6' })).toBeDisabled()
   })
 
+  it('memberi warna berbeda untuk komoditas pertama dan keenam', () => {
+    render(<TrenHarga status="siap" komoditas={komoditas} harga={harga} />)
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Komoditas 6' }))
+    const warna = [...document.querySelectorAll('polyline')].map((garis) => garis.getAttribute('stroke'))
+    expect(warna).toEqual(['var(--color-nila)', '#8e3a12'])
+  })
+
   it('menampilkan titik saat disentuh atau diarahkan penunjuk', () => {
     render(<TrenHarga status="siap" komoditas={komoditas.slice(0, 1)} harga={harga.slice(0, 2)} />)
     fireEvent.click(document.querySelector('circle')!)
