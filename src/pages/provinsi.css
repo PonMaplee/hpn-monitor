@@ -1,0 +1,108 @@
+.harga-provinsi {
+  --provinsi-kertas: var(--color-kertas, #faf8f3);
+  --provinsi-permukaan: var(--color-permukaan, #ffffff);
+  --provinsi-garis: var(--color-garis, #e4dfd3);
+  --provinsi-garis-tegas: var(--color-garis-tegas, #857f72);
+  --provinsi-tinta: var(--color-tinta, #1b1f1d);
+  --provinsi-tinta-redup: var(--color-tinta-redup, #5b605c);
+  --provinsi-nila: var(--color-nila, #1f3a5f);
+  --provinsi-naik: var(--color-naik, #b3261e);
+  --provinsi-turun: var(--color-turun, #1e7a46);
+
+  background: var(--provinsi-kertas);
+  color: var(--provinsi-tinta);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.harga-provinsi input {
+  min-height: 44px;
+  border: 1px solid var(--provinsi-garis-tegas);
+  border-radius: 6px;
+  background: var(--provinsi-permukaan);
+}
+
+.harga-provinsi :focus-visible {
+  outline: 3px solid var(--provinsi-nila);
+  outline-offset: 2px;
+}
+
+.harga-provinsi__tabel {
+  overflow: auto;
+  max-height: 65vh;
+  border: 1px solid var(--provinsi-garis);
+  background: var(--provinsi-permukaan);
+}
+
+.harga-provinsi table {
+  min-width: 52rem;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.harga-provinsi thead th {
+  position: sticky;
+  top: 0;
+  background: var(--provinsi-kertas);
+  border-bottom: 1px solid var(--provinsi-garis);
+}
+
+.harga-provinsi thead button {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 12px;
+  color: var(--provinsi-nila);
+  cursor: pointer;
+  text-align: right;
+}
+
+.harga-provinsi thead th:first-child button {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.harga-provinsi thead button:hover {
+  text-decoration: underline;
+}
+
+.harga-provinsi thead button:active {
+  background: var(--provinsi-garis);
+}
+
+.harga-provinsi thead button:focus-visible {
+  outline-offset: -4px;
+}
+
+.harga-provinsi tbody :is(th, td) {
+  padding: 12px;
+  text-align: right;
+  vertical-align: top;
+}
+
+.harga-provinsi tbody th,
+.harga-provinsi tbody .harga-provinsi__kosong {
+  text-align: left;
+}
+
+.harga-provinsi tbody tr + tr > * {
+  border-top: 1px solid var(--provinsi-garis);
+}
+
+.harga-provinsi tbody tr:hover {
+  background: var(--provinsi-kertas);
+}
+
+.harga-provinsi__redup {
+  color: var(--provinsi-tinta-redup);
+}
+
+.harga-provinsi__tinggi {
+  color: var(--provinsi-naik);
+}
+
+.harga-provinsi__rendah {
+  color: var(--provinsi-turun);
+}

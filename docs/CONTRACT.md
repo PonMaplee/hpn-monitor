@@ -105,6 +105,13 @@ susunRingkasan(komoditas, harga): RingkasanHari | null
 
 `susunRingkasan` memakai hanya baris `pasar_id === null` (rata-rata tingkat provinsi). Tanggal yang dipakai adalah tanggal terakhir yang ada di data, lalu dibanding tanggal sebelumnya yang juga ada. Harga pasar tidak masuk hitungan. Hasil `null` berarti belum ada harga provinsi.
 
+## Tabel harga provinsi (`src/lib/harga-provinsi.ts`)
+
+- `buatBarisHargaProvinsi(daftarProvinsi, hargaHarian)` memilih catatan terbaru per pasangan provinsi dan komoditas. Catatan pasar diabaikan. Harga yang belum tercatat tidak memiliki entri.
+- `cariHargaProvinsi(baris, kataKunci)` mencari potongan nama provinsi dan mengabaikan kapitalisasi serta spasi di tepi kata kunci.
+- `urutkanHargaProvinsi(baris, { kolom, arah })` mengembalikan salinan baris terurut. Kolom berupa `'provinsi'` atau ID komoditas. Arah berupa `'ascending'` atau `'descending'`. Harga kosong selalu di akhir.
+- `rentangHargaProvinsi(baris)` mengembalikan harga terendah dan tertinggi per ID komoditas. Halaman menghitung rentang dari seluruh provinsi sebelum pencarian.
+
 ## Aturan pemakaian
 
 - Harga selalu `number` rupiah; tanggal string `YYYY-MM-DD`.
