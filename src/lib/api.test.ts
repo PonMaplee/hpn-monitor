@@ -186,11 +186,38 @@ describe('api dengan Supabase', () => {
     ])
   })
 
+  it('getSemuaPasar mengurutkan nama lalu id dan mengambil halaman berikutnya', async () => {
+    const penuh = Array.from({ length: UKURAN_HALAMAN }, (_, i) => ({
+      id: i + 1,
+      nama: 'Pasar Uji A',
+      provinsi_id: 1,
+      kota: null,
+    }))
+    const sisa = [{ id: UKURAN_HALAMAN + 1, nama: 'Pasar Uji B', provinsi_id: 2, kota: null }]
+    const { client, panggilan } = klienPalsu([penuh, sisa])
+    const hasil = await buatApi(client).getSemuaPasar()
+    expect(hasil).toHaveLength(UKURAN_HALAMAN + 1)
+    expect(panggilan.filter(([metode]) => metode === 'order')).toEqual([
+      ['order', 'nama'],
+      ['order', 'id'],
+      ['order', 'nama'],
+      ['order', 'id'],
+    ])
+    expect(panggilan.filter(([metode]) => metode === 'range')).toEqual([
+      ['range', 0, UKURAN_HALAMAN - 1],
+      ['range', UKURAN_HALAMAN, 2 * UKURAN_HALAMAN - 1],
+    ])
+  })
+
   it('ubah dan hapus menolak bila RLS mengembalikan 0 baris', async () => {
-    const { client } = klienPalsu([[]])
-    await expect(buatApi(client).ubahKomoditas(1, { nama: 'Beras Medium', satuan: 'kg' })).rejects.toMatchObject({
+    const ubah = klienPalsu([[]])
+    await expect(buatApi(ubah.client).ubahKomoditas(1, { nama: 'Beras Medium', satuan: 'kg' })).rejects.toMatchObject({
       code: '42501',
     })
+    const hapusKomoditas = klienPalsu([[]])
+    await expect(buatApi(hapusKomoditas.client).hapusKomoditas(1)).rejects.toMatchObject({ code: '42501' })
+    const hapusPasar = klienPalsu([[]])
+    await expect(buatApi(hapusPasar.client).hapusPasar(1)).rejects.toMatchObject({ code: '42501' })
   })
 
   it('ubah komoditas berhasil bila ada baris yang berubah', async () => {
