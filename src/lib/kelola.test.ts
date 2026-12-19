@@ -5,9 +5,10 @@ const komoditas = [
   { id: 2, nama: 'Gula Pasir' },
 ]
 
+// Nama pasar mengikuti fixture supabase/tests/schema.test.ts. Mock tidak memuat pasar.
 const pasar = [
-  { id: 4, nama: 'Pasar uji', provinsi_id: 1 },
-  { id: 5, nama: 'Pasar uji', provinsi_id: 2 },
+  { id: 1, nama: 'Pasar Uji A', provinsi_id: 1 },
+  { id: 2, nama: 'Pasar Uji A', provinsi_id: 2 },
 ]
 
 describe('validasiKomoditas', () => {
@@ -44,20 +45,20 @@ describe('validasiPasar', () => {
   })
 
   it('menolak duplikat hanya di provinsi yang sama', () => {
-    const sama = validasiPasar({ nama: 'pasar uji', provinsiId: '1', kota: '' }, pasar)
+    const sama = validasiPasar({ nama: 'pasar uji a', provinsiId: '1', kota: '' }, pasar)
     expect(sama.ok).toBe(false)
     if (!sama.ok) expect(sama.galat.nama).toBe('Nama pasar ini sudah ada di provinsi yang sama.')
 
-    expect(validasiPasar({ nama: 'Pasar baru', provinsiId: '1', kota: '  ' }, pasar)).toEqual({
+    expect(validasiPasar({ nama: 'Pasar Uji B', provinsiId: '1', kota: '  ' }, pasar)).toEqual({
       ok: true,
-      nilai: { nama: 'Pasar baru', provinsiId: 1, kota: null },
+      nilai: { nama: 'Pasar Uji B', provinsiId: 1, kota: null },
     })
   })
 
   it('mengizinkan nama yang sama di provinsi lain dan saat ubah', () => {
-    expect(validasiPasar({ nama: 'Pasar uji', provinsiId: '2', kota: 'Kota uji' }, pasar, 5)).toEqual({
+    expect(validasiPasar({ nama: 'Pasar Uji A', provinsiId: '2', kota: '' }, pasar, 2)).toEqual({
       ok: true,
-      nilai: { nama: 'Pasar uji', provinsiId: 2, kota: 'Kota uji' },
+      nilai: { nama: 'Pasar Uji A', provinsiId: 2, kota: null },
     })
   })
 })
@@ -85,7 +86,10 @@ describe('jalankanHapus', () => {
   })
 
   it('menjelaskan gagal hapus karena data masih dipakai atau database kosong', async () => {
-    expect(pesanGagalKelola({ code: '23503' })).toBe('Data ini masih dipakai harga, jadi belum bisa dihapus.')
+    expect(pesanGagalKelola({ code: '23503' }, 'hapus')).toBe('Data ini masih dipakai harga, jadi belum bisa dihapus.')
+    expect(pesanGagalKelola({ code: '23503' }, 'simpan')).toBe(
+      'Perubahan ditolak karena data terkait tidak ditemukan atau masih dipakai.',
+    )
     const masihDipakai = vi.fn(async () => {
       throw { code: '23503', message: 'violates foreign key constraint' }
     })

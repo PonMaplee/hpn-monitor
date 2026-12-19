@@ -88,7 +88,19 @@ export function buatApi(client: SupabaseClient | null) {
 
   async function getSemuaPasar(): Promise<Pasar[]> {
     if (!client) return []
-    return periksa<Pasar>(await client.from('pasar').select(KOLOM_PASAR).order('nama'))
+    const hasil: Pasar[] = []
+    for (let dari = 0; ; dari += UKURAN_HALAMAN) {
+      const halaman = periksa<Pasar>(
+        await client
+          .from('pasar')
+          .select(KOLOM_PASAR)
+          .order('nama')
+          .order('id')
+          .range(dari, dari + UKURAN_HALAMAN - 1),
+      )
+      hasil.push(...halaman)
+      if (halaman.length < UKURAN_HALAMAN) return hasil
+    }
   }
 
   async function simpanHargaHarian(nilai: HargaTervalidasi): Promise<void> {

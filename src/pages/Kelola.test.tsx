@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import { getKomoditas, getSemuaPasar } from '../lib/api'
 import { komoditas } from '../mocks/harga'
 import Kelola from './Kelola'
 
@@ -32,6 +33,10 @@ describe('Kelola', () => {
       fn.mockReset()
       fn.mockResolvedValue(undefined)
     }
+    vi.mocked(getKomoditas).mockReset()
+    vi.mocked(getKomoditas).mockImplementation(async () => komoditas.map((item) => ({ ...item })))
+    vi.mocked(getSemuaPasar).mockReset()
+    vi.mocked(getSemuaPasar).mockResolvedValue([])
   })
 
   it('menolak komoditas tanpa nama dan yang namanya duplikat', async () => {
@@ -62,5 +67,49 @@ describe('Kelola', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Hapus' }))
     expect(api.hapusKomoditas).toHaveBeenCalledWith(1)
     expect(await screen.findByRole('status')).toHaveTextContent('Komoditas dihapus.')
+  })
+
+  it('menampilkan pesan Error API saat daftar gagal dimuat', async () => {
+    vi.mocked(getKomoditas).mockRejectedValueOnce(new Error('Gagal memuat data dari Supabase: putus'))
+    render(<Kelola />)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Gagal memuat data dari Supabase: putus')
+    expect(screen.getByRole('button', { name: 'Muat ulang' })).toBeInTheDocument()
+  })
+
+  it('menutup form bila simpan berhasil tetapi daftar gagal dimuat ulang', async () => {
+    vi.mocked(getKomoditas)
+      .mockResolvedValueOnce(komoditas.map((item) => ({ ...item })))
+      .mockRejectedValueOnce(new Error('Gagal memuat data dari Supabase: putus'))
+    render(<Kelola />)
+    expect(await screen.findByText(komoditas[0].nama)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tambah komoditas' }))
+    fireEvent.change(screen.getByLabelText('Nama'), { target: { value: 'Kedelai' } })
+    fireEvent.change(screen.getByLabelText('Satuan'), { target: { value: 'kg' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan komoditas' }))
+
+    expect(api.tambahKomoditas).toHaveBeenCalledWith({ nama: 'Kedelai', satuan: 'kg' })
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Komoditas tersimpan, tetapi daftar gagal dimuat ulang.',
+    )
+    expect(screen.queryByRole('button', { name: 'Simpan komoditas' })).not.toBeInTheDocument()
+  })
+
+  it('menghapus pasar setelah konfirmasi', async () => {
+    vi.mocked(getSemuaPasar).mockResolvedValue([
+      { id: 1, nama: 'Pasar Uji A', provinsi_id: 1, kota: null },
+    ])
+    render(<Kelola />)
+    expect(await screen.findByRole('button', { name: 'Hapus Pasar Uji A' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hapus Pasar Uji A' }))
+    expect(screen.getByRole('heading', { name: 'Hapus Pasar Uji A?' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Batalkan' }))
+    expect(api.hapusPasar).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hapus Pasar Uji A' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Hapus' }))
+    expect(api.hapusPasar).toHaveBeenCalledWith(1)
+    expect(await screen.findByRole('status')).toHaveTextContent('Pasar dihapus.')
   })
 })

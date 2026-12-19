@@ -21,15 +21,25 @@ import type { Komoditas, Pasar, Provinsi } from '../types'
 
 type Status = { jenis: 'sukses' | 'gagal'; pesan: string } | null
 type TargetHapus = { jenis: 'komoditas' | 'pasar'; id: number; nama: string } | null
-type FormKomoditas = { jenis: 'komoditas'; id: number | null; nama: string; satuan: string }
-type FormPasar = { jenis: 'pasar'; id: number | null; nama: string; provinsiId: string; kota: string }
+type FormKomoditas = { id: number | null; nama: string; satuan: string }
+type FormPasar = { id: number | null; nama: string; provinsiId: string; kota: string }
 
+const kelasLabel = 'mt-4 block cursor-pointer text-sm font-semibold'
 const kelasBidang =
-  'mt-1 w-full min-h-11 rounded-md border border-garis-tegas bg-permukaan px-3 text-base text-tinta'
+  'mt-1 w-full min-h-11 cursor-pointer rounded-md border border-garis-tegas bg-permukaan px-3 text-base text-tinta'
 const kelasSekunder =
-  'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-garis-tegas bg-permukaan px-4 text-sm font-semibold text-tinta hover:border-nila hover:text-nila active:text-nila'
+  'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-garis-tegas bg-permukaan px-4 text-sm font-semibold text-tinta transition-colors duration-150 hover:bg-kertas active:bg-garis motion-reduce:transition-none'
 const kelasUtama =
-  'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-nila px-5 font-semibold text-white transition-opacity duration-150 hover:opacity-90 active:opacity-80 disabled:cursor-not-allowed disabled:bg-tinta-redup motion-reduce:transition-none'
+  'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-nila px-5 font-semibold text-white transition-opacity duration-150 hover:opacity-90 active:opacity-80 disabled:cursor-not-allowed disabled:bg-tinta-redup disabled:hover:opacity-100 motion-reduce:transition-none'
+const kelasHapus =
+  'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-naik px-5 font-semibold text-white transition-opacity duration-150 hover:opacity-90 active:opacity-80 disabled:cursor-not-allowed disabled:bg-tinta-redup disabled:hover:opacity-100 motion-reduce:transition-none'
+const kelasTabel = 'mt-4 max-h-[65vh] overflow-auto border border-garis bg-permukaan'
+const kelasKepala = 'sticky top-0 bg-kertas px-3 py-3 font-semibold'
+const kelasBaris = 'border-b border-garis last:border-b-0 hover:bg-kertas'
+
+function pesanError(error: unknown, cadangan: string): string {
+  return error instanceof Error && error.message.trim() !== '' ? error.message : cadangan
+}
 
 function bukaDialog(dialog: HTMLDialogElement | null) {
   if (!dialog || dialog.open) return
@@ -44,6 +54,8 @@ function bukaDialog(dialog: HTMLDialogElement | null) {
 export default function Kelola() {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [muat, setMuat] = useState<'memuat' | 'siap' | 'gagal'>('memuat')
+  const [pesanMuat, setPesanMuat] = useState('')
+  const [percobaan, setPercobaan] = useState(0)
   const [komoditas, setKomoditas] = useState<Komoditas[]>([])
   const [provinsi, setProvinsi] = useState<Provinsi[]>([])
   const [pasar, setPasar] = useState<Pasar[]>([])
@@ -73,15 +85,18 @@ export default function Kelola() {
         setKomoditas(daftarKomoditas)
         setProvinsi(daftarProvinsi)
         setPasar(daftarPasar)
+        setPesanMuat('')
         setMuat('siap')
       })
-      .catch(() => {
-        if (!batal) setMuat('gagal')
+      .catch((error: unknown) => {
+        if (batal) return
+        setPesanMuat(pesanError(error, 'Gagal memuat data dari Supabase.'))
+        setMuat('gagal')
       })
     return () => {
       batal = true
     }
-  }, [])
+  }, [percobaan])
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -95,6 +110,35 @@ export default function Kelola() {
     else dialog.removeAttribute('open')
   }, [target])
 
+  function cobaMuatUlang() {
+    setMuat('memuat')
+    setPercobaan((nilai) => nilai + 1)
+  }
+
+  async function setelahTulis(tulis: () => Promise<void>, sukses: string, tutup: () => void) {
+    setMenyimpan(true)
+    setGalat({})
+    try {
+      await tulis()
+    } catch (error) {
+      setStatus({ jenis: 'gagal', pesan: pesanDariKesalahan(error, 'simpan') })
+      setMenyimpan(false)
+      return
+    }
+    tutup()
+    try {
+      await muatUlang()
+      setStatus({ jenis: 'sukses', pesan: sukses })
+    } catch {
+      setStatus({
+        jenis: 'gagal',
+        pesan: `${sukses.replace(/\.$/, '')}, tetapi daftar gagal dimuat ulang.`,
+      })
+    } finally {
+      setMenyimpan(false)
+    }
+  }
+
   async function simpanKomoditas(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!formKomoditas || menyimpan) return
@@ -104,22 +148,12 @@ export default function Kelola() {
       setStatus(null)
       return
     }
-    setMenyimpan(true)
-    setGalat({})
-    try {
-      if (formKomoditas.id == null) await tambahKomoditas(hasil.nilai)
-      else await ubahKomoditas(formKomoditas.id, hasil.nilai)
-      await muatUlang()
-      setFormKomoditas(null)
-      setStatus({
-        jenis: 'sukses',
-        pesan: formKomoditas.id == null ? 'Komoditas tersimpan.' : 'Komoditas diperbarui.',
-      })
-    } catch (error) {
-      setStatus({ jenis: 'gagal', pesan: pesanDariKesalahan(error) })
-    } finally {
-      setMenyimpan(false)
-    }
+    const baru = formKomoditas.id == null
+    await setelahTulis(
+      () => (baru ? tambahKomoditas(hasil.nilai) : ubahKomoditas(formKomoditas.id as number, hasil.nilai)),
+      baru ? 'Komoditas tersimpan.' : 'Komoditas diperbarui.',
+      () => setFormKomoditas(null),
+    )
   }
 
   async function simpanPasar(event: FormEvent<HTMLFormElement>) {
@@ -131,19 +165,12 @@ export default function Kelola() {
       setStatus(null)
       return
     }
-    setMenyimpan(true)
-    setGalat({})
-    try {
-      if (formPasar.id == null) await tambahPasar(hasil.nilai)
-      else await ubahPasar(formPasar.id, hasil.nilai)
-      await muatUlang()
-      setFormPasar(null)
-      setStatus({ jenis: 'sukses', pesan: formPasar.id == null ? 'Pasar tersimpan.' : 'Pasar diperbarui.' })
-    } catch (error) {
-      setStatus({ jenis: 'gagal', pesan: pesanDariKesalahan(error) })
-    } finally {
-      setMenyimpan(false)
-    }
+    const baru = formPasar.id == null
+    await setelahTulis(
+      () => (baru ? tambahPasar(hasil.nilai) : ubahPasar(formPasar.id as number, hasil.nilai)),
+      baru ? 'Pasar tersimpan.' : 'Pasar diperbarui.',
+      () => setFormPasar(null),
+    )
   }
 
   async function konfirmasiHapus() {
@@ -187,9 +214,15 @@ export default function Kelola() {
         </p>
       ) : null}
       {muat === 'gagal' ? (
-        <p className="mt-6 text-naik" role="alert">
-          Daftar gagal dimuat. Muat ulang halaman.
-        </p>
+        <div className="mt-6">
+          <p className="text-naik" role="alert">
+            {pesanMuat}
+          </p>
+          <p className="mt-2 text-tinta-redup">Muat ulang daftar. Kalau masih gagal, hubungi admin.</p>
+          <button type="button" className={`${kelasSekunder} mt-3`} onClick={cobaMuatUlang}>
+            Muat ulang
+          </button>
+        </div>
       ) : null}
 
       {muat === 'siap' ? (
@@ -203,7 +236,7 @@ export default function Kelola() {
                 onClick={() => {
                   setFormPasar(null)
                   setGalat({})
-                  setFormKomoditas({ jenis: 'komoditas', id: null, nama: '', satuan: '' })
+                  setFormKomoditas({ id: null, nama: '', satuan: '' })
                 }}
               >
                 Tambah komoditas
@@ -215,7 +248,7 @@ export default function Kelola() {
                 <h3 className="text-base font-semibold">
                   {formKomoditas.id == null ? 'Komoditas baru' : 'Ubah komoditas'}
                 </h3>
-                <label className="mt-4 block text-sm font-semibold" htmlFor="nama-komoditas">
+                <label className={kelasLabel} htmlFor="nama-komoditas">
                   Nama
                   <input
                     id="nama-komoditas"
@@ -230,7 +263,7 @@ export default function Kelola() {
                     {galat.nama}
                   </p>
                 ) : null}
-                <label className="mt-4 block text-sm font-semibold" htmlFor="satuan-komoditas">
+                <label className={kelasLabel} htmlFor="satuan-komoditas">
                   Satuan
                   <input
                     id="satuan-komoditas"
@@ -266,25 +299,25 @@ export default function Kelola() {
             {komoditas.length === 0 ? (
               <p className="mt-4 text-tinta">Belum ada komoditas. Tambah komoditas untuk mulai mencatat harga.</p>
             ) : (
-              <div className="mt-4 overflow-x-auto border border-garis bg-permukaan">
+              <div className={kelasTabel}>
                 <table className="w-full text-left text-sm">
                   <caption className="sr-only">Daftar komoditas</caption>
-                  <thead className="border-b border-garis text-tinta-redup">
+                  <thead className="text-tinta-redup">
                     <tr>
-                      <th className="px-3 py-3 font-semibold" scope="col">
+                      <th className={kelasKepala} scope="col">
                         Nama
                       </th>
-                      <th className="px-3 py-3 font-semibold" scope="col">
+                      <th className={kelasKepala} scope="col">
                         Satuan
                       </th>
-                      <th className="px-3 py-3 font-semibold" scope="col">
+                      <th className={kelasKepala} scope="col">
                         Aksi
                       </th>
                     </tr>
                   </thead>
                   <tbody>
                     {komoditas.map((item) => (
-                      <tr key={item.id} className="border-b border-garis last:border-b-0">
+                      <tr key={item.id} className={kelasBaris}>
                         <td className="px-3 py-3 font-semibold">{item.nama}</td>
                         <td className="px-3 py-3">{item.satuan}</td>
                         <td className="px-3 py-2">
@@ -297,7 +330,6 @@ export default function Kelola() {
                                 setFormPasar(null)
                                 setGalat({})
                                 setFormKomoditas({
-                                  jenis: 'komoditas',
                                   id: item.id,
                                   nama: item.nama,
                                   satuan: item.satuan,
@@ -333,7 +365,7 @@ export default function Kelola() {
                 onClick={() => {
                   setFormKomoditas(null)
                   setGalat({})
-                  setFormPasar({ jenis: 'pasar', id: null, nama: '', provinsiId: '', kota: '' })
+                  setFormPasar({ id: null, nama: '', provinsiId: '', kota: '' })
                 }}
               >
                 Tambah pasar
@@ -343,7 +375,7 @@ export default function Kelola() {
             {formPasar ? (
               <form className="mt-4 max-w-xl border border-garis bg-permukaan p-4" onSubmit={simpanPasar} noValidate>
                 <h3 className="text-base font-semibold">{formPasar.id == null ? 'Pasar baru' : 'Ubah pasar'}</h3>
-                <label className="mt-4 block text-sm font-semibold" htmlFor="nama-pasar">
+                <label className={kelasLabel} htmlFor="nama-pasar">
                   Nama
                   <input
                     id="nama-pasar"
@@ -358,11 +390,11 @@ export default function Kelola() {
                     {galat.nama}
                   </p>
                 ) : null}
-                <label className="mt-4 block text-sm font-semibold" htmlFor="provinsi-pasar">
+                <label className={kelasLabel} htmlFor="provinsi-pasar">
                   Provinsi
                   <select
                     id="provinsi-pasar"
-                    className={`${kelasBidang} cursor-pointer`}
+                    className={kelasBidang}
                     value={formPasar.provinsiId}
                     aria-invalid={Boolean(galat.provinsiId)}
                     onChange={(event) => setFormPasar({ ...formPasar, provinsiId: event.target.value })}
@@ -380,7 +412,7 @@ export default function Kelola() {
                     {galat.provinsiId}
                   </p>
                 ) : null}
-                <label className="mt-4 block text-sm font-semibold" htmlFor="kota-pasar">
+                <label className={kelasLabel} htmlFor="kota-pasar">
                   Kota (opsional)
                   <input
                     id="kota-pasar"
@@ -410,28 +442,28 @@ export default function Kelola() {
             {pasar.length === 0 ? (
               <p className="mt-4 text-tinta">Belum ada pasar. Tambah pasar supaya petugas bisa mencatat harga.</p>
             ) : (
-              <div className="mt-4 overflow-x-auto border border-garis bg-permukaan">
+              <div className={kelasTabel}>
                 <table className="w-full text-left text-sm">
                   <caption className="sr-only">Daftar pasar</caption>
-                  <thead className="border-b border-garis text-tinta-redup">
+                  <thead className="text-tinta-redup">
                     <tr>
-                      <th className="px-3 py-3 font-semibold" scope="col">
+                      <th className={kelasKepala} scope="col">
                         Nama
                       </th>
-                      <th className="px-3 py-3 font-semibold" scope="col">
+                      <th className={kelasKepala} scope="col">
                         Provinsi
                       </th>
-                      <th className="px-3 py-3 font-semibold" scope="col">
+                      <th className={kelasKepala} scope="col">
                         Kota
                       </th>
-                      <th className="px-3 py-3 font-semibold" scope="col">
+                      <th className={kelasKepala} scope="col">
                         Aksi
                       </th>
                     </tr>
                   </thead>
                   <tbody>
                     {pasar.map((item) => (
-                      <tr key={item.id} className="border-b border-garis last:border-b-0">
+                      <tr key={item.id} className={kelasBaris}>
                         <td className="px-3 py-3 font-semibold">{item.nama}</td>
                         <td className="px-3 py-3">{namaProvinsi(item.provinsi_id)}</td>
                         <td className="px-3 py-3">{item.kota ?? ''}</td>
@@ -445,7 +477,6 @@ export default function Kelola() {
                                 setFormKomoditas(null)
                                 setGalat({})
                                 setFormPasar({
-                                  jenis: 'pasar',
                                   id: item.id,
                                   nama: item.nama,
                                   provinsiId: String(item.provinsi_id),
@@ -477,7 +508,7 @@ export default function Kelola() {
 
       <dialog
         ref={dialogRef}
-        className="w-[calc(100%-2rem)] max-w-md border border-garis bg-permukaan p-6 text-tinta"
+        className="m-auto w-[calc(100%-2rem)] max-w-md border border-garis bg-permukaan p-6 text-tinta"
         onClose={() => setTarget(null)}
         onKeyDown={(event) => {
           if (event.key === 'Escape') setTarget(null)
@@ -491,12 +522,7 @@ export default function Kelola() {
           <button type="button" className={kelasSekunder} onClick={() => setTarget(null)}>
             Batalkan
           </button>
-          <button
-            type="button"
-            className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-naik px-5 font-semibold text-white hover:opacity-90 active:opacity-80 disabled:cursor-not-allowed"
-            onClick={() => void konfirmasiHapus()}
-            disabled={menyimpan}
-          >
+          <button type="button" className={kelasHapus} onClick={() => void konfirmasiHapus()} disabled={menyimpan}>
             Hapus
           </button>
         </div>
