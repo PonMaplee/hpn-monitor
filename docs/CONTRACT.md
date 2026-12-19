@@ -111,6 +111,17 @@ simpanBarisValid(baris, simpan): Promise<{ tersimpan: number; gagal: { nomor: nu
 
 Kolom wajib: `tanggal`, `provinsi`, `komoditas`, `harga`. Kolom `pasar` opsional; kosong berarti harga tingkat provinsi (`pasar_id` null). Nama dicocokkan seperti kelola. Baris tidak valid tetap tampil beserta alasannya dan tidak ikut disimpan. Tiket #12 (export CSV milik @Buxzxyyy) masih terbuka, jadi format impor memakai kolom yang sama dengan export yang direncanakan, ditambah `pasar`.
 
+## Lonjakan harga (tiket #16)
+
+Deteksi di `src/lib/lonjakan.ts`. Banner dan daftar per provinsi ada di halaman `/`, di atas ringkasan tiket #6.
+
+```ts
+deteksiLonjakan(harga, { batasPersen?, jendelaHari? }): { tanggal, daftar }
+bacaBatasKenaikan(teks): { ok, nilai } | { ok: false, pesan }
+```
+
+Patokan adalah tanggal terbaru di data. Pembanding adalah rata-rata harga 7 hari sebelumnya pada kombinasi komoditas, provinsi, dan pasar yang sama. Lonjakan bila kenaikan melebihi batas. Default batas 10. Turun tidak ditandai.
+
 ## Login (`src/lib/auth.ts`)
 
 ```ts
