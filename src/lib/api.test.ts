@@ -163,7 +163,8 @@ describe('api dengan Supabase', () => {
   })
 
   it('getPasar menyaring provinsi dan mengurutkan nama', async () => {
-    const pasar = [{ id: 4, nama: 'Pasar uji', provinsi_id: 1, kota: null }]
+    // Seed dan mock tidak memuat pasar. Nama ini sudah dipakai di supabase/tests/schema.test.ts.
+    const pasar = [{ id: 1, nama: 'Pasar Uji A', provinsi_id: 1, kota: null }]
     const { client, panggilan } = klienPalsu([pasar])
     expect(await buatApi(client).getPasar(1)).toEqual(pasar)
     expect(panggilan).toEqual([

@@ -77,12 +77,16 @@ Logika murni, diuji unit. Layar `/input` tidak memanggil Supabase langsung.
 
 ```ts
 validasiInputHarga(input: InputHargaMentah, sekarang?: Date): HasilValidasi
+tanggalHariIniWit(sekarang?: Date): string          // YYYY-MM-DD zona Asia/Jayapura
+tanggalKalenderValid(nilai: string): boolean        // menolak 2026-02-31 dan format selain YYYY-MM-DD
+bacaHarga(teks: string): { ok: true; nilai: number } | { ok: false; pesan: string }
 kirimHarga(nilai: HargaTervalidasi, simpan: (nilai: HargaTervalidasi) => Promise<void>): Promise<HasilKirim>
 pesanGagalSimpan(galat: GalatSimpan): string
 payloadHarga(nilai: HargaTervalidasi): BarisHargaHarian
+class GagalSimpan extends Error                    // code: string, dipakai simpanHargaHarian saat koneksi kosong
 ```
 
-`HargaTervalidasi` memuat `komoditasId`, `provinsiId`, `pasarId` (semua wajib di form), `tanggal` (`YYYY-MM-DD`, tidak lewat dari hari ini zona WIT / `Asia/Jayapura`), dan `harga` (integer rupiah `> 0`, maksimal `2147483647`). Titik ribuan Indonesia (`13.500`) diterima. `pasar_id` di database boleh null untuk rata-rata provinsi; form ini mewajibkan pasar.
+`HargaTervalidasi` memuat `komoditasId`, `provinsiId`, `pasarId` (semua wajib di form), `tanggal` (`YYYY-MM-DD`, tidak lewat dari hari ini zona WIT / `Asia/Jayapura`), dan `harga` (integer rupiah `> 0`, maksimal `2147483647`). Titik ribuan Indonesia (`13.500`) diterima. `pasar_id` di database boleh null untuk rata-rata provinsi; form ini mewajibkan pasar. `bacaHarga` menerima `13500` atau `13.500` dan menolak desimal, nol, dan nilai di atas `2147483647`.
 
 ## Login (`src/lib/auth.ts`)
 
