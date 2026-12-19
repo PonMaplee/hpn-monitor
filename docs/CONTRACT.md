@@ -114,6 +114,7 @@ susunRingkasan(komoditas, harga): RingkasanHari | null
 
 ## Grafik tren harga (`src/lib/grafik.ts`)
 
+- `pilihTick(tanggal: string[], maksimal = 7): string[]` mengembalikan paling banyak tujuh tanggal yang tersebar merata untuk label sumbu. Jika tanggal melebihi batas, tanggal pertama dan terakhir tetap disertakan.
 - `susunSeriGrafik(daftar, harga)` membuat satu seri per komoditas dari rata-rata harga tingkat provinsi (`pasar_id === null`) pada setiap tanggal.
 - Titik seri berisi tanggal `YYYY-MM-DD` dan harga Rupiah integer; catatan pasar diabaikan.
 

@@ -106,7 +106,7 @@ export default function Layout() {
         Lewati ke konten
       </a>
       <Navbar />
-      <main id="konten" className="mx-auto w-full max-w-[1200px] flex-1 overflow-x-clip px-4 py-8 sm:px-8">
+      <main id="konten" className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8 sm:px-8">
         <Outlet />
       </main>
       <Footer />

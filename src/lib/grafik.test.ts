@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { susunSeriGrafik } from './grafik'
+import { pilihTick, susunSeriGrafik } from './grafik'
 
 const daftar = [
   { id: 1, nama: 'Beras Medium', satuan: 'kg' },
@@ -26,5 +26,19 @@ describe('susunSeriGrafik', () => {
 
   it('mengembalikan seri kosong bila tidak ada catatan harga provinsi', () => {
     expect(susunSeriGrafik(daftar, [])).toEqual([])
+  })
+})
+
+describe('pilihTick', () => {
+  it('memilih paling banyak tujuh label dan tetap menyertakan tanggal awal dan akhir', () => {
+    const tanggal = Array.from({ length: 30 }, (_, hari) => `2026-12-${String(hari + 1).padStart(2, '0')}`)
+    const hasil = pilihTick(tanggal)
+    expect(hasil).toHaveLength(7)
+    expect(hasil[0]).toBe(tanggal[0])
+    expect(hasil.at(-1)).toBe(tanggal.at(-1))
+  })
+
+  it('tidak menambah label jika titik tanggal sudah sedikit', () => {
+    expect(pilihTick(['2026-12-01', '2026-12-02'])).toEqual(['2026-12-01', '2026-12-02'])
   })
 })

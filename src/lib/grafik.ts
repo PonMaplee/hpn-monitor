@@ -12,6 +12,12 @@ export interface SeriGrafik {
   titik: TitikGrafik[]
 }
 
+export function pilihTick(tanggal: string[], maksimal = 7): string[] {
+  if (maksimal < 2) return tanggal.slice(0, 1)
+  if (tanggal.length <= maksimal) return [...tanggal]
+  return Array.from({ length: maksimal }, (_, index) => tanggal[Math.round((index * (tanggal.length - 1)) / (maksimal - 1))])
+}
+
 export function susunSeriGrafik(daftar: Komoditas[], harga: HargaHarian[]): SeriGrafik[] {
   return daftar.flatMap((komoditas) => {
     const perTanggal = new Map<string, number[]>()

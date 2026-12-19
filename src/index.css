@@ -17,14 +17,6 @@
 }
 
 @layer base {
-  #root {
-    contain: paint;
-  }
-
-  html {
-    overflow-x: clip;
-  }
-
   body {
     @apply bg-kertas font-sans text-tinta antialiased;
   }
