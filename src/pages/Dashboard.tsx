@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react'
-import { getHarga, getKomoditas } from '../lib/api'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { getHarga, getKomoditas, getProvinsi } from '../lib/api'
 import { formatPersen, formatRupiah, formatTanggal } from '../lib/format'
-import { susunRingkasan, type RingkasanHari } from '../lib/ringkasan'
+import { bacaFilterHarga, filterUntukApi, rentangTanggalValid, ubahQueryFilter, type FilterHargaURL } from '../lib/filter-harga'
+import { susunRingkasan } from '../lib/ringkasan'
 import TrenHarga from '../components/TrenHarga'
-import type { HargaHarian, Komoditas } from '../types'
+import type { HargaHarian, Komoditas, Provinsi } from '../types'
 
 type Status = 'memuat' | 'siap' | 'kosong' | 'galat'
+const HARGA_KOSONG: HargaHarian[] = []
 
 function arahPerubahan(persen: number | null) {
   if (persen === null) return { simbol: '', kata: 'Belum ada pembanding', kelas: 'text-tinta-redup' }
@@ -15,36 +18,122 @@ function arahPerubahan(persen: number | null) {
 }
 
 export default function Dashboard() {
-  const [status, setStatus] = useState<Status>('memuat')
-  const [pesan, setPesan] = useState('')
-  const [ringkasan, setRingkasan] = useState<RingkasanHari | null>(null)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const filter = useMemo(() => bacaFilterHarga(searchParams), [searchParams])
+  const [memuatPilihan, setMemuatPilihan] = useState(true)
+  const [galatPilihan, setGalatPilihan] = useState('')
+  const [hasilHarga, setHasilHarga] = useState<{ kunci: string; status: Status; data: HargaHarian[]; pesan: string }>({
+    kunci: '',
+    status: 'memuat',
+    data: [],
+    pesan: '',
+  })
   const [daftarKomoditas, setDaftarKomoditas] = useState<Komoditas[]>([])
-  const [hargaProvinsi, setHargaProvinsi] = useState<HargaHarian[]>([])
+  const [daftarProvinsi, setDaftarProvinsi] = useState<Provinsi[]>([])
+  const tanggalValid = rentangTanggalValid(filter)
+  const kunciFilter = JSON.stringify(filter)
+  const hasilHargaSaatIni = hasilHarga.kunci === kunciFilter
+  const hargaProvinsi = hasilHargaSaatIni ? hasilHarga.data : HARGA_KOSONG
+  const statusHarga: Status = !tanggalValid ? 'kosong' : hasilHargaSaatIni ? hasilHarga.status : 'memuat'
+  const ringkasan = useMemo(() => susunRingkasan(daftarKomoditas, hargaProvinsi), [daftarKomoditas, hargaProvinsi])
+  const status: Status = galatPilihan || statusHarga === 'galat'
+    ? 'galat'
+    : memuatPilihan || statusHarga === 'memuat'
+      ? 'memuat'
+      : !tanggalValid || !ringkasan
+        ? 'kosong'
+        : 'siap'
+  const pesanGalat = galatPilihan || (hasilHargaSaatIni ? hasilHarga.pesan : '')
+
+  function perbaruiFilter(kunci: keyof FilterHargaURL, nilai: string) {
+    const berikutnya: FilterHargaURL = { ...filter }
+    if (kunci === 'komoditasId' || kunci === 'provinsiId') {
+      const id = nilai ? Number(nilai) : undefined
+      if (id === undefined) delete berikutnya[kunci]
+      else berikutnya[kunci] = id
+    } else if (nilai) berikutnya[kunci] = nilai
+    else delete berikutnya[kunci]
+    setSearchParams(ubahQueryFilter(searchParams, berikutnya))
+  }
 
   useEffect(() => {
     let batal = false
-    Promise.all([getKomoditas(), getHarga({ pasarId: null })])
-      .then(([daftar, harga]) => {
+    Promise.all([getKomoditas(), getProvinsi()])
+      .then(([komoditas, provinsi]) => {
         if (batal) return
-        const hasil = susunRingkasan(daftar, harga)
-        setDaftarKomoditas(daftar)
-        setHargaProvinsi(harga)
-        setRingkasan(hasil)
-        setStatus(hasil ? 'siap' : 'kosong')
+        setDaftarKomoditas(komoditas)
+        setDaftarProvinsi(provinsi)
+        setMemuatPilihan(false)
       })
       .catch((error: unknown) => {
         if (batal) return
-        setPesan(error instanceof Error ? error.message : 'Harga gagal dimuat.')
-        setStatus('galat')
+        setGalatPilihan(error instanceof Error ? error.message : 'Pilihan filter gagal dimuat.')
+        setMemuatPilihan(false)
       })
     return () => {
       batal = true
     }
   }, [])
 
+  useEffect(() => {
+    let batal = false
+    if (!tanggalValid) {
+      return () => { batal = true }
+    }
+    getHarga(filterUntukApi(filter))
+      .then((harga) => {
+        if (batal) return
+        setHasilHarga({ kunci: kunciFilter, status: 'siap', data: harga, pesan: '' })
+      })
+      .catch((error: unknown) => {
+        if (batal) return
+        setHasilHarga({
+          kunci: kunciFilter,
+          status: 'galat',
+          data: [],
+          pesan: error instanceof Error ? error.message : 'Harga gagal dimuat.',
+        })
+      })
+    return () => {
+      batal = true
+    }
+  }, [filter, kunciFilter, tanggalValid])
+
   return (
     <section className="min-w-0 max-w-full">
       <h1 className="text-[28px] font-bold leading-tight">Monitoring Harga Pangan Nasional</h1>
+      <fieldset className="mt-6 min-w-0 border-b border-garis pb-5">
+        <legend className="text-xl font-semibold">Filter data</legend>
+        <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">
+            Komoditas
+            <select className="min-h-11 min-w-0 border border-garis-tegas bg-permukaan px-3 text-base font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nila" value={filter.komoditasId ?? ''} disabled={memuatPilihan || Boolean(galatPilihan)} onChange={(event) => perbaruiFilter('komoditasId', event.target.value)}>
+              <option value="">Semua komoditas</option>
+              {daftarKomoditas.map((item) => <option key={item.id} value={item.id}>{item.nama}</option>)}
+            </select>
+          </label>
+          <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">
+            Provinsi
+            <select className="min-h-11 min-w-0 border border-garis-tegas bg-permukaan px-3 text-base font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nila" value={filter.provinsiId ?? ''} disabled={memuatPilihan || Boolean(galatPilihan)} onChange={(event) => perbaruiFilter('provinsiId', event.target.value)}>
+              <option value="">Semua provinsi</option>
+              {daftarProvinsi.map((item) => <option key={item.id} value={item.id}>{item.nama}</option>)}
+            </select>
+          </label>
+          <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">
+            Tanggal mulai
+            <input className="min-h-11 min-w-0 border border-garis-tegas bg-permukaan px-3 text-base font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nila" type="date" value={filter.tanggalMulai ?? ''} max={filter.tanggalAkhir} onChange={(event) => perbaruiFilter('tanggalMulai', event.target.value)} />
+          </label>
+          <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">
+            Tanggal akhir
+            <input className="min-h-11 min-w-0 border border-garis-tegas bg-permukaan px-3 text-base font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nila" type="date" value={filter.tanggalAkhir ?? ''} min={filter.tanggalMulai} onChange={(event) => perbaruiFilter('tanggalAkhir', event.target.value)} />
+          </label>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <button className="min-h-11 cursor-pointer border border-garis-tegas px-3 text-sm hover:bg-permukaan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nila disabled:cursor-not-allowed disabled:opacity-50" type="button" disabled={!Object.values(filter).some(Boolean)} onClick={() => setSearchParams(ubahQueryFilter(searchParams, {}))}>Hapus filter</button>
+          <p className="text-sm text-tinta-redup">Pilihan tersimpan di alamat halaman dan bisa dibagikan.</p>
+        </div>
+        {!tanggalValid && <p className="mt-2 text-sm text-naik" role="alert">Tanggal mulai harus sama atau sebelum tanggal akhir.</p>}
+      </fieldset>
       <h2 className="mt-6 text-xl font-semibold">Harga hari ini</h2>
 
       {status === 'memuat' && (
@@ -55,7 +144,7 @@ export default function Dashboard() {
 
       {status === 'galat' && (
         <p className="mt-3 text-naik" role="alert">
-          {pesan} Muat ulang halaman untuk mencoba lagi.
+          {pesanGalat} Muat ulang halaman untuk mencoba lagi.
         </p>
       )}
 
