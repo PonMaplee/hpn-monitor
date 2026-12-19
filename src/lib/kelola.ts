@@ -79,7 +79,7 @@ export function validasiPasar(
   return { ok: true, nilai: { nama, provinsiId, kota: kota === '' ? null : kota } }
 }
 
-export function pesanGagalKelola(galat: GalatSimpan): string {
+export function pesanGagalKelola(galat: GalatSimpan, operasi: 'simpan' | 'hapus' = 'simpan'): string {
   const kode = galat.code ?? ''
   const pesan = galat.message ?? ''
 
@@ -87,7 +87,9 @@ export function pesanGagalKelola(galat: GalatSimpan): string {
     return 'Nama ini sudah dipakai. Gunakan nama lain.'
   }
   if (kode === '23503' || /foreign key|still referenced|violates foreign key/i.test(pesan)) {
-    return 'Data ini masih dipakai harga, jadi belum bisa dihapus.'
+    return operasi === 'hapus'
+      ? 'Data ini masih dipakai harga, jadi belum bisa dihapus.'
+      : 'Perubahan ditolak karena data terkait tidak ditemukan atau masih dipakai.'
   }
   if (
     kode === '42501' ||
@@ -116,8 +118,8 @@ function bacaGalat(error: unknown): GalatSimpan {
   return {}
 }
 
-export function pesanDariKesalahan(error: unknown): string {
-  return pesanGagalKelola(bacaGalat(error))
+export function pesanDariKesalahan(error: unknown, operasi: 'simpan' | 'hapus' = 'simpan'): string {
+  return pesanGagalKelola(bacaGalat(error), operasi)
 }
 
 export async function jalankanHapus(dikonfirmasi: boolean, hapus: () => Promise<void>): Promise<HasilHapus> {
@@ -126,6 +128,6 @@ export async function jalankanHapus(dikonfirmasi: boolean, hapus: () => Promise<
     await hapus()
     return { ok: true }
   } catch (error) {
-    return { ok: false, pesan: pesanGagalKelola(bacaGalat(error)) }
+    return { ok: false, pesan: pesanGagalKelola(bacaGalat(error), 'hapus') }
   }
 }

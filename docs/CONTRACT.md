@@ -61,14 +61,14 @@ getKomoditas(): Promise<Komoditas[]>               // urut nama
 getProvinsi(): Promise<Provinsi[]>                 // urut kode BPS (barat ke timur)
 getHarga(filter?: HargaFilter): Promise<HargaHarian[]>  // urut tanggal, lalu id
 getPasar(provinsiId: number): Promise<Pasar[]>     // pasar satu provinsi, urut nama
-getSemuaPasar(): Promise<Pasar[]>                  // semua pasar, urut nama
+getSemuaPasar(): Promise<Pasar[]>                  // semua pasar, urut nama lalu id, per halaman 1000
 simpanHargaHarian(nilai: HargaTervalidasi): Promise<void>
 tambahKomoditas / ubahKomoditas / hapusKomoditas
 tambahPasar / ubahPasar / hapusPasar
 ```
 
 - Semua fungsi baca melempar `Error` berpesan `Gagal memuat data dari Supabase: ...` kalau query gagal. Layar menangkapnya dan menampilkan pesan, bukan layar kosong.
-- `getHarga` mengambil data per halaman 1000 baris sampai habis, karena Supabase diam-diam memotong hasil di 1000 baris. Tetap kirim rentang tanggal kalau tidak butuh semua riwayat.
+- `getHarga` dan `getSemuaPasar` mengambil data per halaman 1000 baris sampai habis, karena Supabase diam-diam memotong hasil di 1000 baris. Tetap kirim rentang tanggal kalau tidak butuh semua riwayat harga.
 - `saringHarga(data, filter)` adalah logika filter murni yang dipakai jalur mock; boleh dipakai ulang di layar.
 - Untuk test, `buatApi(client)` membuat set fungsi yang sama dengan client tertentu (`null` = mock).
 - `getPasar` tanpa Supabase mengembalikan daftar kosong, karena mock tidak memuat pasar dan nama pasar tidak dikarang.
@@ -99,9 +99,10 @@ Validasi dan alur hapus di `src/lib/kelola.ts`. Layar `/kelola` memakai `api.ts`
 validasiKomoditas(input, daftar, kecualiId?): HasilKelola
 validasiPasar(input, daftar, kecualiId?): HasilPasar
 jalankanHapus(dikonfirmasi, hapus): Promise<HasilHapus>
+pesanGagalKelola(galat, operasi?: 'simpan' | 'hapus'): string
 ```
 
-Nama dibandingkan setelah `trim` dan tanpa membedakan huruf, sama seperti indeks unik di database. Duplikat pasar hanya di provinsi yang sama. `jalankanHapus` tidak memanggil penghapusan bila belum dikonfirmasi. Tanpa Supabase, penulisan ditolak dengan `KONEKSI_KOSONG`. Update dan delete yang mengubah 0 baris (RLS menolak tanpa error) dilempar sebagai kode `42501`. Proteksi route `/kelola` tetap milik tiket #3.
+Nama dibandingkan setelah `trim` dan tanpa membedakan huruf, sama seperti indeks unik di database. Duplikat pasar hanya di provinsi yang sama. `jalankanHapus` tidak memanggil penghapusan bila belum dikonfirmasi. Kode `23503` berarti hapus ditolak karena masih dipakai harga, atau simpan ditolak karena data terkait tidak ditemukan. Tanpa Supabase, penulisan ditolak dengan `KONEKSI_KOSONG`. Update dan delete yang mengubah 0 baris (RLS menolak tanpa error) dilempar sebagai kode `42501`. Kalau tulis berhasil tetapi daftar gagal dimuat ulang, layar bilang data sudah tersimpan. Proteksi route `/kelola` tetap milik tiket #3.
 
 ## Impor CSV (tiket #15)
 
