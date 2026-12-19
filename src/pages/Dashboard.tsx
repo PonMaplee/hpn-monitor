@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { getHarga, getKomoditas } from '../lib/api'
 import { formatPersen, formatRupiah, formatTanggal } from '../lib/format'
 import { susunRingkasan, type RingkasanHari } from '../lib/ringkasan'
+import TrenHarga from '../components/TrenHarga'
+import type { HargaHarian, Komoditas } from '../types'
 
 type Status = 'memuat' | 'siap' | 'kosong' | 'galat'
 
@@ -16,6 +18,8 @@ export default function Dashboard() {
   const [status, setStatus] = useState<Status>('memuat')
   const [pesan, setPesan] = useState('')
   const [ringkasan, setRingkasan] = useState<RingkasanHari | null>(null)
+  const [daftarKomoditas, setDaftarKomoditas] = useState<Komoditas[]>([])
+  const [hargaProvinsi, setHargaProvinsi] = useState<HargaHarian[]>([])
 
   useEffect(() => {
     let batal = false
@@ -23,6 +27,8 @@ export default function Dashboard() {
       .then(([daftar, harga]) => {
         if (batal) return
         const hasil = susunRingkasan(daftar, harga)
+        setDaftarKomoditas(daftar)
+        setHargaProvinsi(harga)
         setRingkasan(hasil)
         setStatus(hasil ? 'siap' : 'kosong')
       })
@@ -92,6 +98,7 @@ export default function Dashboard() {
           </ul>
         </>
       )}
+      <TrenHarga status={status} komoditas={daftarKomoditas} harga={hargaProvinsi} />
     </section>
   )
 }

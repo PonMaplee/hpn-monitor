@@ -112,6 +112,11 @@ susunRingkasan(komoditas, harga): RingkasanHari | null
 - `urutkanHargaProvinsi(baris, { kolom, arah })` mengembalikan salinan baris terurut. Kolom berupa `'provinsi'` atau ID komoditas. Arah berupa `'ascending'` atau `'descending'`. Harga kosong selalu di akhir.
 - `rentangHargaProvinsi(baris)` mengembalikan harga terendah dan tertinggi per ID komoditas. Halaman menghitung rentang dari seluruh provinsi sebelum pencarian.
 
+## Grafik tren harga (`src/lib/grafik.ts`)
+
+- `susunSeriGrafik(daftar, harga)` membuat satu seri per komoditas dari rata-rata harga tingkat provinsi (`pasar_id === null`) pada setiap tanggal.
+- Titik seri berisi tanggal `YYYY-MM-DD` dan harga Rupiah integer; catatan pasar diabaikan.
+
 ## Aturan pemakaian
 
 - Harga selalu `number` rupiah; tanggal string `YYYY-MM-DD`.
