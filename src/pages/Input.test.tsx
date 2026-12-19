@@ -21,12 +21,16 @@ vi.mock('../lib/api', async () => {
   }
 })
 
-async function isiFormValid() {
-  render(
+function renderInput() {
+  return render(
     <MemoryRouter>
       <InputHarga />
     </MemoryRouter>,
   )
+}
+
+async function isiFormValid() {
+  renderInput()
   expect(await screen.findByRole('option', { name: komoditas[0].nama })).toBeInTheDocument()
   fireEvent.change(screen.getByLabelText('Komoditas'), { target: { value: '1' } })
   fireEvent.change(screen.getByLabelText('Provinsi'), { target: { value: '1' } })
@@ -49,11 +53,7 @@ describe('InputHarga', () => {
   })
 
   it('menunjukkan pesan untuk isian yang kosong', async () => {
-    render(
-    <MemoryRouter>
-      <InputHarga />
-    </MemoryRouter>,
-  )
+    renderInput()
     expect(await screen.findByRole('button', { name: 'Simpan harga' })).toBeInTheDocument()
     fireEvent.change(screen.getByLabelText('Tanggal'), { target: { value: '' } })
     fireEvent.click(screen.getByRole('button', { name: 'Simpan harga' }))
@@ -105,7 +105,7 @@ describe('InputHarga', () => {
 
   it('menampilkan pesan Error API bila daftar gagal dimuat', async () => {
     vi.mocked(getKomoditas).mockRejectedValue(new Error('Gagal memuat data dari Supabase: putus'))
-    render(<InputHarga />)
+    renderInput()
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Gagal memuat data dari Supabase: putus')
     expect(screen.getByRole('button', { name: 'Muat ulang' })).toBeInTheDocument()
@@ -113,7 +113,7 @@ describe('InputHarga', () => {
 
   it('menjelaskan langkah berikutnya bila daftar komoditas kosong', async () => {
     vi.mocked(getKomoditas).mockResolvedValue([])
-    render(<InputHarga />)
+    renderInput()
 
     expect(await screen.findByText('Belum ada komoditas atau provinsi yang bisa dipilih.')).toBeInTheDocument()
     expect(screen.getByText('Minta admin menambahkan data, lalu muat ulang halaman ini.')).toBeInTheDocument()
