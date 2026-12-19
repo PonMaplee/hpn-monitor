@@ -68,7 +68,7 @@ export default function Dashboard() {
           Batas kenaikan
           <input
             id="batas-kenaikan"
-            className="mt-1 min-h-11 w-full max-w-40 rounded-md border border-garis-tegas bg-permukaan px-3 text-base tabular-nums"
+            className="mt-1 block min-h-11 w-full max-w-40 rounded-md border border-garis-tegas bg-permukaan px-3 text-base tabular-nums"
             inputMode="decimal"
             value={batasTeks}
             onChange={(event) => setBatasTeks(event.target.value)}
