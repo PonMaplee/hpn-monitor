@@ -1,5 +1,13 @@
 import type { HargaHarian, Provinsi } from '../types'
 
+export const JUMLAH_HARI_HARGA_PROVINSI = 90
+
+export function batasTanggalHargaProvinsi(tanggalAkhir: string) {
+  const mulai = new Date(`${tanggalAkhir}T00:00:00Z`)
+  mulai.setUTCDate(mulai.getUTCDate() - JUMLAH_HARI_HARGA_PROVINSI + 1)
+  return { tanggalMulai: mulai.toISOString().slice(0, 10), tanggalAkhir }
+}
+
 export interface BarisHargaProvinsi {
   provinsi: Provinsi
   harga: ReadonlyMap<number, HargaHarian>

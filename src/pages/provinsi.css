@@ -42,6 +42,7 @@
 .harga-provinsi thead th {
   position: sticky;
   top: 0;
+  padding: 6px;
   background: var(--provinsi-kertas);
   border-bottom: 1px solid var(--provinsi-garis);
 }
@@ -49,11 +50,13 @@
 .harga-provinsi thead button {
   display: flex;
   width: 100%;
+  min-width: 44px;
   min-height: 44px;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 8px 6px;
+  border-radius: 4px;
   color: var(--provinsi-nila);
   cursor: pointer;
   text-align: right;
@@ -69,11 +72,9 @@
 }
 
 .harga-provinsi thead button:active {
-  background: var(--provinsi-garis);
-}
-
-.harga-provinsi thead button:focus-visible {
-  outline-offset: -4px;
+  background: var(--provinsi-nila);
+  color: var(--provinsi-permukaan);
+  text-decoration: underline double;
 }
 
 .harga-provinsi tbody :is(th, td) {
