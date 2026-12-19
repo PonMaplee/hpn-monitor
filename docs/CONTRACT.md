@@ -99,6 +99,18 @@ jalankanHapus(dikonfirmasi, hapus): Promise<HasilHapus>
 
 Nama dibandingkan setelah `trim` dan tanpa membedakan huruf, sama seperti indeks unik di database. Duplikat pasar hanya di provinsi yang sama. `jalankanHapus` tidak memanggil penghapusan bila belum dikonfirmasi. Tanpa Supabase, penulisan ditolak dengan `KONEKSI_KOSONG`. Update dan delete yang mengubah 0 baris (RLS menolak tanpa error) dilempar sebagai kode `42501`. Proteksi route `/kelola` tetap milik tiket #3.
 
+## Impor CSV (tiket #15)
+
+Parser dan validasi di `src/lib/impor-csv.ts`. Contoh file: `public/contoh-import.csv`. Halaman `/input/impor` untuk petugas dan admin.
+
+```ts
+parseCsv(teks: string): string[][]
+validasiCsv(teks: string, konteks: KonteksImpor): HasilImpor
+simpanBarisValid(baris, simpan): Promise<{ tersimpan: number; gagal: { nomor: number; pesan: string }[] }>
+```
+
+Kolom wajib: `tanggal`, `provinsi`, `komoditas`, `harga`. Kolom `pasar` opsional; kosong berarti harga tingkat provinsi (`pasar_id` null). Nama dicocokkan seperti kelola. Baris tidak valid tetap tampil beserta alasannya dan tidak ikut disimpan. Tiket #12 (export CSV milik @Buxzxyyy) masih terbuka, jadi format impor memakai kolom yang sama dengan export yang direncanakan, ditambah `pasar`.
+
 ## Login (`src/lib/auth.ts`)
 
 ```ts

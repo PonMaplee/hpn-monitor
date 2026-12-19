@@ -1,4 +1,5 @@
 import { useEffect, useId, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { getKomoditas, getPasar, getProvinsi, simpanHargaHarian } from '../lib/api'
 import { formatRupiah } from '../lib/format'
 import { kirimHarga } from '../lib/simpan-harga'
@@ -139,6 +140,9 @@ export default function InputHarga() {
     <section className="max-w-xl">
       <h1 className="text-[28px] font-bold leading-tight">Input harga harian</h1>
       <p className="mt-2 text-tinta-redup">Catat satu harga untuk satu komoditas di satu pasar. Semua isian wajib.</p>
+      <Link className="mt-3 inline-flex min-h-11 items-center font-semibold text-nila underline" to="/input/impor">
+        Impor CSV
+      </Link>
 
       {muat === 'memuat' ? (
         <p className="mt-6 text-tinta-redup" role="status">

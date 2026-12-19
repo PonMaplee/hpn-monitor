@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { komoditas } from '../mocks/harga'
 import InputHarga from './Input'
 
@@ -17,7 +18,11 @@ vi.mock('../lib/api', async () => {
 })
 
 async function isiFormValid() {
-  render(<InputHarga />)
+  render(
+    <MemoryRouter>
+      <InputHarga />
+    </MemoryRouter>,
+  )
   expect(await screen.findByRole('option', { name: komoditas[0].nama })).toBeInTheDocument()
   fireEvent.change(screen.getByLabelText('Komoditas'), { target: { value: '1' } })
   fireEvent.change(screen.getByLabelText('Provinsi'), { target: { value: '1' } })
@@ -34,7 +39,11 @@ describe('InputHarga', () => {
   })
 
   it('menunjukkan pesan untuk isian yang kosong', async () => {
-    render(<InputHarga />)
+    render(
+    <MemoryRouter>
+      <InputHarga />
+    </MemoryRouter>,
+  )
     expect(await screen.findByRole('button', { name: 'Simpan harga' })).toBeInTheDocument()
     fireEvent.change(screen.getByLabelText('Tanggal'), { target: { value: '' } })
     fireEvent.click(screen.getByRole('button', { name: 'Simpan harga' }))
