@@ -1,14 +1,14 @@
 import { useState, type KeyboardEvent } from 'react'
 import { formatRupiah, formatTanggal } from '../lib/format'
 import type { BarisHargaProvinsi } from '../lib/harga-provinsi'
-import { buatSkalaHarga, warnaHarga, warnaTanpaHarga } from '../lib/skala-harga'
+import { buatSkalaHarga, warnaGarisHarga, warnaHarga, warnaTanpaHarga } from '../lib/skala-harga'
 import type { Komoditas } from '../types'
 import peta from './peta-indonesia.json'
 
 const SUMBER_PETA = 'https://github.com/ardian28/GeoJson-Indonesia-38-Provinsi/tree/486e89ca57c9f9910991dbf00afca26297b3baa3'
 const wilayah = [...peta.provinsi].sort((a, b) => a.nama.localeCompare(b.nama, 'id-ID'))
 const kelasPilihan = 'min-h-11 w-full cursor-pointer rounded-md border border-garis-tegas bg-permukaan px-3 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-nila'
-const arsiranTanpaHarga = 'repeating-linear-gradient(135deg, var(--color-garis) 0 3px, var(--color-garis-tegas) 3px 4px)'
+const arsiranTanpaHarga = 'repeating-linear-gradient(135deg, var(--color-garis) 0 3px, var(--color-tinta-redup) 3px 4px)'
 const langkahPanah = new Map([['ArrowLeft', -1], ['ArrowUp', -1], ['ArrowRight', 1], ['ArrowDown', 1]])
 
 interface PropsPeta {
@@ -50,7 +50,11 @@ export default function PetaHargaProvinsi({ baris, komoditas, rentang }: PropsPe
   }
 
   return (
-    <section className="mt-6 border border-garis bg-permukaan p-4 sm:p-6" aria-labelledby="judul-peta-harga">
+    <section
+      className="mt-6 border border-garis bg-permukaan p-4 sm:p-6"
+      aria-labelledby="judul-peta-harga"
+      aria-describedby="sumber-harga-provinsi periode-harga-provinsi"
+    >
       <div className="flex flex-wrap items-center justify-between gap-x-4">
         <h2 id="judul-peta-harga" className="text-xl font-semibold">Peta sebaran harga</h2>
         {rentang.size > 0 && (
@@ -98,31 +102,34 @@ export default function PetaHargaProvinsi({ baris, komoditas, rentang }: PropsPe
           <defs>
             <pattern id="tanpa-harga-peta" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <rect width="7" height="7" fill={warnaTanpaHarga} />
-              <path d="M0 0V7" stroke="var(--color-garis-tegas)" strokeWidth="1" />
+              <path d="M0 0V7" stroke="var(--color-tinta-redup)" strokeWidth="1" />
             </pattern>
           </defs>
-          {peta.provinsi.map(({ kode, nama, jalur }) => (
-            <path
-              key={kode}
-              d={jalur}
-              data-kode={kode}
-              fill={hargaPerKode.get(kode) ? warnaHarga(hargaPerKode.get(kode)?.harga, skala) : 'url(#tanpa-harga-peta)'}
-              fillRule="evenodd"
-              stroke="var(--color-tinta-redup)"
-              strokeWidth="0.6"
-              vectorEffect="non-scaling-stroke"
-              className="cursor-pointer hover:stroke-nila hover:stroke-[1.5] active:stroke-[2] focus-visible:stroke-nila focus-visible:stroke-[2] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-nila"
-              role="button"
-              aria-label={nama}
-              aria-pressed={kodeProvinsi === kode}
-              tabIndex={kodeFokus === kode ? 0 : -1}
-              onClick={() => pilihProvinsi(kode)}
-              onFocus={() => setKodeFokus(kode)}
-              onKeyDown={(event) => kendalikanPeta(event, kode)}
-            >
-              <title>{nama}</title>
-            </path>
-          ))}
+          {peta.provinsi.map(({ kode, nama, jalur }) => {
+            const warna = warnaHarga(hargaPerKode.get(kode)?.harga, skala)
+            return (
+              <path
+                key={kode}
+                d={jalur}
+                data-kode={kode}
+                fill={warna === warnaTanpaHarga ? 'url(#tanpa-harga-peta)' : warna}
+                fillRule="evenodd"
+                stroke={warnaGarisHarga(warna)}
+                strokeWidth="0.8"
+                vectorEffect="non-scaling-stroke"
+                className="cursor-pointer hover:stroke-[1.5] active:stroke-[2] focus-visible:stroke-[2] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-nila"
+                role="button"
+                aria-label={nama}
+                aria-pressed={kodeProvinsi === kode}
+                tabIndex={kodeFokus === kode ? 0 : -1}
+                onClick={() => pilihProvinsi(kode)}
+                onFocus={() => setKodeFokus(kode)}
+                onKeyDown={(event) => kendalikanPeta(event, kode)}
+              >
+                <title>{nama}</title>
+              </path>
+            )
+          })}
           {provinsiDipilih && (
             <g fill="none" pointerEvents="none">
               <path d={provinsiDipilih.jalur} stroke="var(--color-permukaan)" strokeWidth="4" vectorEffect="non-scaling-stroke" />
@@ -145,13 +152,20 @@ export default function PetaHargaProvinsi({ baris, komoditas, rentang }: PropsPe
                     {formatTanggal(hargaDipilih.tanggal)}
                   </time>
                 </>
-              ) : <p className="mt-2 text-sm">Belum ada harga untuk provinsi ini.</p>}
+              ) : (
+                <>
+                  <p className="mt-2 text-sm">Belum ada harga untuk provinsi ini.</p>
+                  <p className="mt-1 text-sm text-tinta-redup">Coba provinsi atau komoditas lain.</p>
+                </>
+              )}
             </>
           ) : <p className="text-sm text-tinta-redup">Pilih provinsi di peta atau daftar untuk melihat harganya.</p>}
         </div>
       </div>
       <h3 className="mt-4 text-sm font-semibold">Legenda harga per {pilihan.satuan}</h3>
-      {skala.length === 0 && <p className="mt-2 text-sm text-tinta-redup">Belum ada harga untuk komoditas ini.</p>}
+      {skala.length === 0 && (
+        <p className="mt-2 text-sm text-tinta-redup">Belum ada harga untuk komoditas ini. Coba pilih komoditas lain.</p>
+      )}
       <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm">
         {skala.map(({ minimum, maksimum, warna }) => (
           <li key={minimum} className="flex items-start gap-2">

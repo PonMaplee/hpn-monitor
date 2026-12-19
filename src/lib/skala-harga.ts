@@ -8,6 +8,10 @@ export interface KelasHarga {
 
 export const warnaTanpaHarga = 'var(--color-garis)'
 
+export function warnaGarisHarga(warna: string): string {
+  return warna === paletHarga[4] ? 'var(--color-permukaan)' : 'var(--color-tinta)'
+}
+
 export function buatSkalaHarga(terendah: number, tertinggi: number): KelasHarga[] {
   if (terendah === tertinggi) {
     return [{ minimum: terendah, maksimum: tertinggi, warna: paletHarga[2] }]

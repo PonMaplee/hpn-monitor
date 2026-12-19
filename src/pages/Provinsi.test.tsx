@@ -3,6 +3,8 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AppRoutes } from '../App'
 import * as api from '../lib/api'
+import { AuthContext, authKeluar } from '../lib/auth'
+import { batasTanggalHargaProvinsi } from '../lib/harga-provinsi'
 import { komoditas } from '../mocks/harga'
 import Provinsi from './Provinsi'
 
@@ -34,6 +36,7 @@ describe('halaman harga per provinsi', () => {
     render(<Provinsi />)
 
     const beras = await screen.findByRole('button', { name: komoditas[0].nama })
+    expect(beras.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
     fireEvent.click(beras)
     expect(beras.closest('th')).toHaveAttribute('aria-sort', 'ascending')
     fireEvent.click(beras)
@@ -56,13 +59,32 @@ describe('halaman harga per provinsi', () => {
     render(<Provinsi />)
 
     expect(await screen.findByText('Belum ada harga rata-rata tingkat provinsi.')).toBeInTheDocument()
-    expect(ambilHarga).toHaveBeenCalledWith({ pasarId: null })
+    expect(screen.getByText('Harga baru muncul setelah petugas mengisi halaman Input.')).toBeInTheDocument()
+    expect(screen.getByText('Sumber data: data contoh HPN Monitor.')).toBeInTheDocument()
+    expect(screen.getByText('Harga terbaru dalam 90 hari hingga 13 Des 2026.')).toBeInTheDocument()
+    expect(ambilHarga).toHaveBeenCalledWith({ pasarId: null, tanggalMulai: '2026-09-15', tanggalAkhir: '2026-12-13' })
+  })
+
+  it('membatasi harga Supabase hingga hari ini menurut waktu Jakarta', async () => {
+    const ambilHarga = vi.spyOn(api, 'getHarga').mockResolvedValue([])
+    const tanggalAkhir = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(new Date())
+    render(
+      <AuthContext.Provider value={{ ...authKeluar, tersedia: true }}>
+        <Provinsi />
+      </AuthContext.Provider>,
+    )
+
+    expect(await screen.findByText('Belum ada harga rata-rata tingkat provinsi.')).toBeInTheDocument()
+    expect(screen.getByText('Sumber data: Supabase HPN Monitor.')).toBeInTheDocument()
+    expect(ambilHarga).toHaveBeenCalledWith({ pasarId: null, ...batasTanggalHargaProvinsi(tanggalAkhir) })
   })
 
   it('menjelaskan jika permintaan harga provinsi gagal', async () => {
-    vi.spyOn(api, 'getHarga').mockRejectedValue(new Error('Koneksi terputus'))
+    vi.spyOn(api, 'getHarga').mockRejectedValue(new Error('Gagal memuat data dari Supabase: Koneksi terputus'))
     render(<Provinsi />)
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Harga provinsi gagal dimuat.')
+    const galat = await screen.findByRole('alert')
+    expect(galat).toHaveTextContent('Gagal memuat data dari Supabase: Koneksi terputus')
+    expect(galat).toHaveTextContent('Muat ulang halaman untuk mencoba lagi.')
   })
 })

@@ -3,12 +3,15 @@ import { getHarga, getKomoditas, getProvinsi } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { formatRupiah, formatTanggal } from '../lib/format'
 import {
+  batasTanggalHargaProvinsi,
   buatBarisHargaProvinsi,
   cariHargaProvinsi,
+  JUMLAH_HARI_HARGA_PROVINSI,
   rentangHargaProvinsi,
   urutkanHargaProvinsi,
   type UrutanHargaProvinsi,
 } from '../lib/harga-provinsi'
+import { hargaHarian as hargaContoh } from '../mocks/harga'
 import type { Komoditas } from '../types'
 import './provinsi.css'
 
@@ -17,7 +20,7 @@ const PetaHargaProvinsi = lazy(() =>
     default: function PetaGagalDimuat() {
       return (
         <p className="harga-provinsi__tinggi mt-4" role="alert">
-          Peta gagal dimuat. Gunakan tabel harga di bawah, atau muat ulang halaman untuk mencoba lagi.
+          Peta gagal dimuat. Muat ulang halaman untuk mencoba lagi.
         </p>
       )
     },
@@ -25,7 +28,8 @@ const PetaHargaProvinsi = lazy(() =>
 )
 
 type DataHarga =
-  | { status: 'memuat' | 'galat' | 'kosong' }
+  | { status: 'memuat' | 'kosong' }
+  | { status: 'galat'; pesan: string }
   | {
       status: 'siap'
       komoditas: Komoditas[]
@@ -33,13 +37,54 @@ type DataHarga =
       rentang: ReturnType<typeof rentangHargaProvinsi>
     }
 
+const kalenderJakarta = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' })
+const tanggalAkhirContoh = hargaContoh.reduce((akhir, { tanggal }) => tanggal > akhir ? tanggal : akhir, '')
+
+function HargaKosong() {
+  return (
+    <div className="mt-4">
+      <p>Belum ada harga rata-rata tingkat provinsi.</p>
+      <p className="mt-1 text-sm text-tinta-redup">Harga baru muncul setelah petugas mengisi halaman Input.</p>
+    </div>
+  )
+}
+
+const jalurIkonUrut = {
+  ascending: ['m5 12 7-7 7 7', 'M12 19V5'],
+  descending: ['M12 5v14', 'm19 12-7 7-7-7'],
+  none: ['m21 16-4 4-4-4', 'M17 20V4', 'm3 8 4-4 4 4', 'M7 4v16'],
+}
+
+function IkonUrut({ arah }: { arah?: UrutanHargaProvinsi['arah'] }) {
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      className="shrink-0"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {jalurIkonUrut[arah ?? 'none'].map((jalur) => <path key={jalur} d={jalur} />)}
+    </svg>
+  )
+}
+
 export default function Provinsi() {
   const { tersedia } = useAuth()
   const [data, setData] = useState<DataHarga>({ status: 'memuat' })
+  const [tanggalHariIni] = useState(() => kalenderJakarta.format(new Date()))
+  const tanggalAkhir = tersedia || !tanggalAkhirContoh ? tanggalHariIni : tanggalAkhirContoh
 
   useEffect(() => {
     let batal = false
-    Promise.all([getKomoditas(), getProvinsi(), getHarga({ pasarId: null })])
+    const batas = batasTanggalHargaProvinsi(tanggalAkhir)
+    Promise.all([getKomoditas(), getProvinsi(), getHarga({ pasarId: null, ...batas })])
       .then(([komoditas, provinsi, harga]) => {
         if (batal) return
         const baris = buatBarisHargaProvinsi(provinsi, harga)
@@ -47,35 +92,46 @@ export default function Provinsi() {
           ? { status: 'siap', komoditas, baris, rentang: rentangHargaProvinsi(baris) }
           : { status: 'kosong' })
       })
-      .catch(() => {
-        if (!batal) setData({ status: 'galat' })
+      .catch((error: unknown) => {
+        if (!batal) setData({
+          status: 'galat',
+          pesan: error instanceof Error ? error.message : 'Harga provinsi gagal dimuat.',
+        })
       })
     return () => {
       batal = true
     }
-  }, [])
+  }, [tanggalAkhir])
 
   return (
     <section className="harga-provinsi" aria-labelledby="judul-harga-provinsi">
       <h1 id="judul-harga-provinsi" className="text-[28px] leading-tight font-bold">Harga per Provinsi</h1>
-      <p className="harga-provinsi__redup mt-2 text-sm">
-        {tersedia ? 'Sumber data: basis data HPN Monitor.' : 'Sumber data: data contoh HPN Monitor.'}
+      <p id="sumber-harga-provinsi" className="harga-provinsi__redup mt-2 text-sm">
+        {tersedia ? 'Sumber data: Supabase HPN Monitor.' : 'Sumber data: data contoh HPN Monitor.'}
+      </p>
+      <p id="periode-harga-provinsi" className="harga-provinsi__redup mt-1 text-sm">
+        Harga terbaru dalam {JUMLAH_HARI_HARGA_PROVINSI} hari hingga {formatTanggal(tanggalAkhir)}.
       </p>
       {data.status === 'memuat' && <p className="mt-4" role="status">Memuat harga provinsi.</p>}
       {data.status === 'galat' && (
-        <p className="harga-provinsi__tinggi mt-4" role="alert">
-          Harga provinsi gagal dimuat. Muat ulang halaman untuk mencoba lagi.
-        </p>
+        <div className="harga-provinsi__tinggi mt-4" role="alert">
+          <p>{data.pesan}</p>
+          <p>Muat ulang halaman untuk mencoba lagi.</p>
+        </div>
       )}
-      {data.status === 'kosong' && <p className="mt-4">Belum ada harga rata-rata tingkat provinsi.</p>}
+      {data.status === 'kosong' && <HargaKosong />}
       {data.status === 'siap' && (
         <>
-          <Suspense fallback={<p className="mt-4" role="status">Memuat peta provinsi.</p>}>
+          <Suspense fallback={
+            <div className="mt-6 min-h-[44rem] border border-garis bg-permukaan p-4 sm:min-h-[36rem] sm:p-6 lg:min-h-[39rem]" role="status">
+              Memuat peta provinsi.
+            </div>
+          }>
             <PetaHargaProvinsi baris={data.baris} komoditas={data.komoditas} rentang={data.rentang} />
           </Suspense>
           {data.rentang.size > 0
             ? <TabelHargaProvinsi data={data} />
-            : <p className="mt-4">Belum ada harga rata-rata tingkat provinsi.</p>}
+            : <HargaKosong />}
         </>
       )}
     </section>
@@ -115,7 +171,7 @@ function TabelHargaProvinsi({ data }: { data: Extract<DataHarga, { status: 'siap
         </div>
 
         <div id="tabel-harga-provinsi" className="harga-provinsi__tabel" role="region" aria-label="Tabel harga per provinsi" tabIndex={0}>
-          <table className="w-full text-sm">
+          <table className="w-full text-sm" aria-describedby="sumber-harga-provinsi periode-harga-provinsi">
             <caption className="sr-only">Harga terbaru per komoditas dan provinsi</caption>
             <thead>
               <tr>
@@ -125,7 +181,7 @@ function TabelHargaProvinsi({ data }: { data: Extract<DataHarga, { status: 'siap
                     <th key={id} scope="col" aria-sort={arah}>
                       <button type="button" onClick={() => ubahUrutan(id)}>
                         <span>{nama}</span>
-                        <span aria-hidden="true">{arah === 'ascending' ? '↑' : arah === 'descending' ? '↓' : '↕'}</span>
+                        <IkonUrut arah={arah} />
                       </button>
                     </th>
                   )

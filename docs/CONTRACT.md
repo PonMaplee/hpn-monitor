@@ -107,15 +107,19 @@ susunRingkasan(komoditas, harga): RingkasanHari | null
 
 ## Tabel harga provinsi (`src/lib/harga-provinsi.ts`)
 
+- Halaman `/provinsi` mengirim `pasarId: null` dan batas tanggal inklusif dari `batasTanggalHargaProvinsi(tanggalAkhir)` ke `getHarga`. Rentang 90 hari berakhir hari ini (WIB) untuk Supabase, atau pada tanggal terakhir di dataset contoh. Catatan di luar periode tidak ditampilkan sebagai harga terbaru.
+
 - `buatBarisHargaProvinsi(daftarProvinsi, hargaHarian)` memilih catatan terbaru per pasangan provinsi dan komoditas. Catatan pasar diabaikan. Harga yang belum tercatat tidak memiliki entri.
 - `cariHargaProvinsi(baris, kataKunci)` mencari potongan nama provinsi dan mengabaikan kapitalisasi serta spasi di tepi kata kunci.
 - `urutkanHargaProvinsi(baris, { kolom, arah })` mengembalikan salinan baris terurut. Kolom berupa `'provinsi'` atau ID komoditas. Arah berupa `'ascending'` atau `'descending'`. Harga kosong selalu di akhir.
 - `rentangHargaProvinsi(baris)` mengembalikan harga terendah dan tertinggi per ID komoditas. Halaman menghitung rentang dari seluruh provinsi sebelum pencarian.
+- Ikon sortir SVG `arrow-up`, `arrow-down`, dan `arrow-up-down` diadaptasi dari [Lucide](https://github.com/lucide-icons/lucide/tree/800d7ece06c5849706e449a2de95437cdc769bf8/icons). Lisensi disalin ke `public/lucide-LICENSE.txt`.
 
 ## Peta harga provinsi (`src/lib/skala-harga.ts`)
 
 - `buatSkalaHarga(terendah, tertinggi)` membagi rentang Rupiah bulat menjadi maksimal lima kelas inklusif. Jika semua harga sama, hasilnya satu kelas berwarna tengah.
 - `warnaHarga(harga, skala)` mengembalikan warna kelas yang sesuai. Harga yang kosong atau di luar rentang memakai warna netral.
+- `warnaGarisHarga(warna)` memilih token garis terang pada kelas tergelap, dan token garis gelap pada kelas lain serta wilayah tanpa harga.
 - Peta memakai catatan terbaru yang sama dengan tabel untuk komoditas terpilih. Kode BPS menghubungkan harga ke geometri, dan provinsi yang tidak memiliki catatan tetap terlihat.
 - Geometri tampilan `src/pages/peta-indonesia.json` berasal dari [GeoJSON Indonesia 38 Provinsi, revisi 486e89c](https://github.com/ardian28/GeoJson-Indonesia-38-Provinsi/tree/486e89ca57c9f9910991dbf00afca26297b3baa3). Lisensi MIT upstream disalin ke `public/peta-indonesia-LICENSE.txt`. Koordinat lintang dan bujur diproyeksikan secara equirectangular ke bidang tampilan dan dibulatkan ke 0,1 unit SVG. Nama wilayah dipadankan dengan kode BPS pada `supabase/seed.sql`, termasuk provinsi hasil pemekaran Papua. Geometri ini untuk visualisasi harga.
 

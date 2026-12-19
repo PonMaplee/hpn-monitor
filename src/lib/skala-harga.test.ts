@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { hargaHarian } from '../mocks/harga'
-import { buatSkalaHarga, warnaHarga, warnaTanpaHarga } from './skala-harga'
+import { buatSkalaHarga, warnaGarisHarga, warnaHarga, warnaTanpaHarga } from './skala-harga'
 
 const harga = hargaHarian.map((catatan) => catatan.harga)
 const terendah = Math.min(...harga)
@@ -42,5 +42,15 @@ describe('skala warna harga', () => {
     expect(warnaHarga(undefined, skala)).toBe(warnaTanpaHarga)
     expect(warnaHarga(terendah - 1, skala)).toBe(warnaTanpaHarga)
     expect(warnaHarga(terendah, [])).toBe(warnaTanpaHarga)
+  })
+
+  it('memakai garis terang untuk isian tergelap dan garis gelap pada isian lainnya', () => {
+    const skala = buatSkalaHarga(terendah, tertinggi)
+
+    expect(warnaGarisHarga(skala[4].warna)).toBe('var(--color-permukaan)')
+    for (const kelas of skala.slice(0, 4)) {
+      expect(warnaGarisHarga(kelas.warna)).toBe('var(--color-tinta)')
+    }
+    expect(warnaGarisHarga(warnaTanpaHarga)).toBe('var(--color-tinta)')
   })
 })
