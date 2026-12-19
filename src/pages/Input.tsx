@@ -15,11 +15,28 @@ import type { Komoditas, Pasar, Provinsi } from '../types'
 type Muat = 'memuat' | 'siap' | 'gagal'
 type StatusForm = { jenis: 'sukses' | 'gagal'; pesan: string } | null
 
+const kelasLabel = 'mb-1 block cursor-pointer text-sm font-semibold'
+const kelasTombolSekunder =
+  'mt-3 inline-flex min-h-11 cursor-pointer items-center rounded-md border border-garis-tegas px-5 font-semibold text-tinta transition-colors duration-150 hover:bg-kertas active:bg-garis motion-reduce:transition-none'
+
 function kelasBidang(invalid: boolean): string {
   return [
     'w-full min-h-11 cursor-pointer rounded-md border bg-permukaan px-3 text-base text-tinta disabled:cursor-not-allowed disabled:bg-kertas disabled:text-tinta-redup',
     invalid ? 'border-naik' : 'border-garis-tegas',
   ].join(' ')
+}
+
+function pesanError(error: unknown, cadangan: string): string {
+  return error instanceof Error && error.message.trim() !== '' ? error.message : cadangan
+}
+
+function GalatBidang({ id, pesan }: { id: string; pesan?: string }) {
+  if (!pesan) return null
+  return (
+    <p id={id} className="mt-1 text-sm text-naik" role="alert">
+      {pesan}
+    </p>
+  )
 }
 
 export default function InputHarga() {
@@ -37,6 +54,8 @@ export default function InputHarga() {
   const [galat, setGalat] = useState<GalatInputHarga>({})
   const [status, setStatus] = useState<StatusForm>(null)
   const [menyimpan, setMenyimpan] = useState(false)
+  const [pesanMuat, setPesanMuat] = useState('')
+  const [percobaan, setPercobaan] = useState(0)
 
   useEffect(() => {
     let batal = false
@@ -45,15 +64,23 @@ export default function InputHarga() {
         if (batal) return
         setKomoditas(daftarKomoditas)
         setProvinsi(daftarProvinsi)
+        setPesanMuat('')
         setMuat('siap')
       })
-      .catch(() => {
-        if (!batal) setMuat('gagal')
+      .catch((error: unknown) => {
+        if (batal) return
+        setPesanMuat(pesanError(error, 'Gagal memuat data dari Supabase.'))
+        setMuat('gagal')
       })
     return () => {
       batal = true
     }
-  }, [])
+  }, [percobaan])
+
+  function muatUlang() {
+    setMuat('memuat')
+    setPercobaan((nilai) => nilai + 1)
+  }
 
   useEffect(() => {
     if (!form.provinsiId) return
@@ -64,10 +91,10 @@ export default function InputHarga() {
       .then((daftar) => {
         if (!batal) setPasar(daftar)
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (!batal) {
           setPasar([])
-          setGalatPasar('Daftar pasar gagal dimuat. Pilih ulang provinsi.')
+          setGalatPasar(`${pesanError(error, 'Daftar pasar gagal dimuat.')} Pilih ulang provinsi.`)
         }
       })
       .finally(() => {
@@ -151,13 +178,25 @@ export default function InputHarga() {
       ) : null}
 
       {muat === 'gagal' ? (
-        <p className="mt-6 text-naik" role="alert">
-          Daftar komoditas dan provinsi gagal dimuat. Muat ulang halaman.
-        </p>
+        <div className="mt-6">
+          <p className="text-naik" role="alert">
+            {pesanMuat}
+          </p>
+          <p className="mt-2 text-tinta-redup">Muat ulang daftar. Kalau masih gagal, hubungi admin.</p>
+          <button type="button" className={kelasTombolSekunder} onClick={muatUlang}>
+            Muat ulang
+          </button>
+        </div>
       ) : null}
 
       {muat === 'siap' && daftarKosong ? (
-        <p className="mt-6 text-tinta">Belum ada komoditas atau provinsi yang bisa dipilih.</p>
+        <div className="mt-6">
+          <p className="text-tinta">Belum ada komoditas atau provinsi yang bisa dipilih.</p>
+          <p className="mt-2 text-tinta-redup">Minta admin menambahkan data, lalu muat ulang halaman ini.</p>
+          <button type="button" className={kelasTombolSekunder} onClick={muatUlang}>
+            Muat ulang
+          </button>
+        </div>
       ) : null}
 
       {muat === 'siap' && !daftarKosong ? (
@@ -169,7 +208,7 @@ export default function InputHarga() {
         >
           <div className="flex flex-col gap-5">
             <div>
-              <label className="mb-1 block text-sm font-semibold" htmlFor="komoditas">
+              <label className={kelasLabel} htmlFor="komoditas">
                 Komoditas
               </label>
               <select
@@ -187,15 +226,11 @@ export default function InputHarga() {
                   </option>
                 ))}
               </select>
-              {galat.komoditasId ? (
-                <p id="komoditas-galat" className="mt-1 text-sm text-naik" role="alert">
-                  {galat.komoditasId}
-                </p>
-              ) : null}
+              <GalatBidang id="komoditas-galat" pesan={galat.komoditasId} />
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-semibold" htmlFor="provinsi">
+              <label className={kelasLabel} htmlFor="provinsi">
                 Provinsi
               </label>
               <select
@@ -226,15 +261,11 @@ export default function InputHarga() {
                   </option>
                 ))}
               </select>
-              {galat.provinsiId ? (
-                <p id="provinsi-galat" className="mt-1 text-sm text-naik" role="alert">
-                  {galat.provinsiId}
-                </p>
-              ) : null}
+              <GalatBidang id="provinsi-galat" pesan={galat.provinsiId} />
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-semibold" htmlFor="pasar">
+              <label className={kelasLabel} htmlFor="pasar">
                 Pasar
               </label>
               <select
@@ -269,15 +300,11 @@ export default function InputHarga() {
                   {galatPasar}
                 </p>
               ) : null}
-              {galat.pasarId ? (
-                <p id="pasar-galat" className="mt-1 text-sm text-naik" role="alert">
-                  {galat.pasarId}
-                </p>
-              ) : null}
+              <GalatBidang id="pasar-galat" pesan={galat.pasarId} />
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-semibold" htmlFor="tanggal">
+              <label className={kelasLabel} htmlFor="tanggal">
                 Tanggal
               </label>
               <input
@@ -290,20 +317,16 @@ export default function InputHarga() {
                 aria-describedby={galat.tanggal ? 'tanggal-galat' : undefined}
                 onChange={(event) => ubah('tanggal', event.target.value)}
               />
-              {galat.tanggal ? (
-                <p id="tanggal-galat" className="mt-1 text-sm text-naik" role="alert">
-                  {galat.tanggal}
-                </p>
-              ) : null}
+              <GalatBidang id="tanggal-galat" pesan={galat.tanggal} />
             </div>
 
             <div>
-              <label className="mb-1 inline-block border-b-2 border-kunyit text-sm font-semibold" htmlFor="harga">
+              <label className={kelasLabel} htmlFor="harga">
                 Harga
               </label>
               <input
                 id="harga"
-                className={`${kelasBidang(Boolean(galat.harga))} mt-2 cursor-text text-[28px] font-bold tabular-nums`}
+                className={`${kelasBidang(Boolean(galat.harga))} cursor-text tabular-nums`}
                 type="text"
                 inputMode="numeric"
                 autoComplete="off"
@@ -315,11 +338,7 @@ export default function InputHarga() {
               <p id={bantuanHargaId} className="mt-1 text-sm text-tinta-redup">
                 {bantuanHarga}
               </p>
-              {galat.harga ? (
-                <p id="harga-galat" className="mt-1 text-sm text-naik" role="alert">
-                  {galat.harga}
-                </p>
-              ) : null}
+              <GalatBidang id="harga-galat" pesan={galat.harga} />
             </div>
           </div>
 
