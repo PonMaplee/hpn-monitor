@@ -61,7 +61,10 @@ getKomoditas(): Promise<Komoditas[]>               // urut nama
 getProvinsi(): Promise<Provinsi[]>                 // urut kode BPS (barat ke timur)
 getHarga(filter?: HargaFilter): Promise<HargaHarian[]>  // urut tanggal, lalu id
 getPasar(provinsiId: number): Promise<Pasar[]>     // pasar satu provinsi, urut nama
+getSemuaPasar(): Promise<Pasar[]>                  // semua pasar, urut nama
 simpanHargaHarian(nilai: HargaTervalidasi): Promise<void>
+tambahKomoditas / ubahKomoditas / hapusKomoditas
+tambahPasar / ubahPasar / hapusPasar
 ```
 
 - Semua fungsi baca melempar `Error` berpesan `Gagal memuat data dari Supabase: ...` kalau query gagal. Layar menangkapnya dan menampilkan pesan, bukan layar kosong.
@@ -83,6 +86,18 @@ payloadHarga(nilai: HargaTervalidasi): BarisHargaHarian
 ```
 
 `HargaTervalidasi` memuat `komoditasId`, `provinsiId`, `pasarId` (semua wajib di form), `tanggal` (`YYYY-MM-DD`, tidak lewat dari hari ini zona WIT / `Asia/Jayapura`), dan `harga` (integer rupiah `> 0`, maksimal `2147483647`). Titik ribuan Indonesia (`13.500`) diterima. `pasar_id` di database boleh null untuk rata-rata provinsi; form ini mewajibkan pasar.
+
+## Kelola komoditas dan pasar (tiket #14)
+
+Validasi dan alur hapus di `src/lib/kelola.ts`. Layar `/kelola` memakai `api.ts`.
+
+```ts
+validasiKomoditas(input, daftar, kecualiId?): HasilKelola
+validasiPasar(input, daftar, kecualiId?): HasilPasar
+jalankanHapus(dikonfirmasi, hapus): Promise<HasilHapus>
+```
+
+Nama dibandingkan setelah `trim` dan tanpa membedakan huruf, sama seperti indeks unik di database. Duplikat pasar hanya di provinsi yang sama. `jalankanHapus` tidak memanggil penghapusan bila belum dikonfirmasi. Tanpa Supabase, penulisan ditolak dengan `KONEKSI_KOSONG`. Update dan delete yang mengubah 0 baris (RLS menolak tanpa error) dilempar sebagai kode `42501`. Proteksi route `/kelola` tetap milik tiket #3.
 
 ## Login (`src/lib/auth.ts`)
 

@@ -4,18 +4,10 @@ import Layout from './components/Layout'
 import RuteTerlindung from './components/RuteTerlindung'
 import Dashboard from './pages/Dashboard'
 import InputHarga from './pages/Input'
+import Kelola from './pages/Kelola'
 import Login from './pages/Login'
 import NotFound from './pages/NotFound'
 import Provinsi from './pages/Provinsi'
-
-function Placeholder({ judul, tiket }: { judul: string; tiket: number }) {
-  return (
-    <section>
-      <h1 className="text-[28px] font-bold leading-tight">{judul}</h1>
-      <p className="mt-2 text-tinta-redup">Halaman ini belum dibuat. Isinya dikerjakan di tiket #{tiket}.</p>
-    </section>
-  )
-}
 
 export function AppRoutes() {
   return (
@@ -28,7 +20,7 @@ export function AppRoutes() {
           <Route path="/input" element={<InputHarga />} />
         </Route>
         <Route element={<RuteTerlindung peran="admin" />}>
-          <Route path="/kelola" element={<Placeholder judul="Kelola Komoditas dan Pasar" tiket={14} />} />
+          <Route path="/kelola" element={<Kelola />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Route>

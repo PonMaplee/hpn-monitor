@@ -86,6 +86,11 @@ export function buatApi(client: SupabaseClient | null) {
     )
   }
 
+  async function getSemuaPasar(): Promise<Pasar[]> {
+    if (!client) return []
+    return periksa<Pasar>(await client.from('pasar').select(KOLOM_PASAR).order('nama'))
+  }
+
   async function simpanHargaHarian(nilai: HargaTervalidasi): Promise<void> {
     if (!client) {
       throw new GagalSimpan('KONEKSI_KOSONG', 'Database belum terhubung')
@@ -94,7 +99,88 @@ export function buatApi(client: SupabaseClient | null) {
     if (error) throw error
   }
 
-  return { getKomoditas, getProvinsi, getHarga, getPasar, simpanHargaHarian }
+  type HasilTulis = {
+    error: { code?: string; message?: string } | null
+    data?: { id: number }[] | null
+  }
+
+  async function tulis(jalankan: () => PromiseLike<HasilTulis>, wajibAdaBaris = false): Promise<void> {
+    if (!client) throw new GagalSimpan('KONEKSI_KOSONG', 'Database belum terhubung')
+    const { error, data } = await jalankan()
+    if (error) throw error
+    // RLS menolak update/delete tanpa error: HTTP 204 dan 0 baris.
+    if (wajibAdaBaris && (!data || data.length === 0)) {
+      throw new GagalSimpan('42501', 'Perubahan ditolak karena bukan admin')
+    }
+  }
+
+  async function tambahKomoditas(nilai: { nama: string; satuan: string }): Promise<void> {
+    await tulis(() => client!.from('komoditas').insert({ nama: nilai.nama, satuan: nilai.satuan }))
+  }
+
+  async function ubahKomoditas(id: number, nilai: { nama: string; satuan: string }): Promise<void> {
+    await tulis(
+      () => client!.from('komoditas').update({ nama: nilai.nama, satuan: nilai.satuan }).eq('id', id).select('id'),
+      true,
+    )
+  }
+
+  async function hapusKomoditas(id: number): Promise<void> {
+    await tulis(() => client!.from('komoditas').delete().eq('id', id).select('id'), true)
+  }
+
+  async function tambahPasar(nilai: { nama: string; provinsiId: number; kota: string | null }): Promise<void> {
+    await tulis(() =>
+      client!.from('pasar').insert({ nama: nilai.nama, provinsi_id: nilai.provinsiId, kota: nilai.kota }),
+    )
+  }
+
+  async function ubahPasar(
+    id: number,
+    nilai: { nama: string; provinsiId: number; kota: string | null },
+  ): Promise<void> {
+    await tulis(
+      () =>
+        client!
+          .from('pasar')
+          .update({ nama: nilai.nama, provinsi_id: nilai.provinsiId, kota: nilai.kota })
+          .eq('id', id)
+          .select('id'),
+      true,
+    )
+  }
+
+  async function hapusPasar(id: number): Promise<void> {
+    await tulis(() => client!.from('pasar').delete().eq('id', id).select('id'), true)
+  }
+
+  return {
+    getKomoditas,
+    getProvinsi,
+    getHarga,
+    getPasar,
+    getSemuaPasar,
+    simpanHargaHarian,
+    tambahKomoditas,
+    ubahKomoditas,
+    hapusKomoditas,
+    tambahPasar,
+    ubahPasar,
+    hapusPasar,
+  }
 }
 
-export const { getKomoditas, getProvinsi, getHarga, getPasar, simpanHargaHarian } = buatApi(supabase)
+export const {
+  getKomoditas,
+  getProvinsi,
+  getHarga,
+  getPasar,
+  getSemuaPasar,
+  simpanHargaHarian,
+  tambahKomoditas,
+  ubahKomoditas,
+  hapusKomoditas,
+  tambahPasar,
+  ubahPasar,
+  hapusPasar,
+} = buatApi(supabase)

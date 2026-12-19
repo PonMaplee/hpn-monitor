@@ -10,7 +10,7 @@ function klienPalsu(halaman: unknown[][], error: { message: string } | null = nu
   const panggilan: Panggilan[] = []
   let ke = 0
   const builder: Record<string, unknown> = {}
-  for (const metode of ['select', 'eq', 'is', 'gte', 'lte', 'order', 'range', 'insert']) {
+  for (const metode of ['select', 'eq', 'is', 'gte', 'lte', 'order', 'range', 'insert', 'update', 'delete']) {
     builder[metode] = (...argumen: unknown[]) => {
       panggilan.push([metode, ...argumen])
       return builder
@@ -47,6 +47,17 @@ describe('api tanpa Supabase (fallback mock)', () => {
 
   it('getPasar tanpa Supabase mengembalikan daftar kosong', async () => {
     expect(await api.getPasar(1)).toEqual([])
+  })
+
+  it('getSemuaPasar tanpa Supabase mengembalikan daftar kosong', async () => {
+    expect(await api.getSemuaPasar()).toEqual([])
+  })
+
+  it('tulis kelola tanpa Supabase menolak tanpa mengubah mock', async () => {
+    await expect(api.tambahKomoditas({ nama: 'Kedelai', satuan: 'kg' })).rejects.toMatchObject({
+      code: 'KONEKSI_KOSONG',
+    })
+    await expect(api.hapusKomoditas(1)).rejects.toMatchObject({ code: 'KONEKSI_KOSONG' })
   })
 
   it('simpanHargaHarian tanpa Supabase menolak tanpa menulis mock', async () => {
@@ -171,6 +182,24 @@ describe('api dengan Supabase', () => {
       ['select', 'id, nama, provinsi_id, kota'],
       ['eq', 'provinsi_id', 1],
       ['order', 'nama'],
+    ])
+  })
+
+  it('ubah dan hapus menolak bila RLS mengembalikan 0 baris', async () => {
+    const { client } = klienPalsu([[]])
+    await expect(buatApi(client).ubahKomoditas(1, { nama: 'Beras Medium', satuan: 'kg' })).rejects.toMatchObject({
+      code: '42501',
+    })
+  })
+
+  it('ubah komoditas berhasil bila ada baris yang berubah', async () => {
+    const { client, panggilan } = klienPalsu([[{ id: 1 }]])
+    await buatApi(client).ubahKomoditas(1, { nama: 'Beras Medium', satuan: 'kg' })
+    expect(panggilan).toEqual([
+      ['from', 'komoditas'],
+      ['update', { nama: 'Beras Medium', satuan: 'kg' }],
+      ['eq', 'id', 1],
+      ['select', 'id'],
     ])
   })
 
