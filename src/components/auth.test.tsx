@@ -53,7 +53,7 @@ describe('route terproteksi', () => {
     expect(screen.getByRole('heading', { name: 'Masuk petugas' })).toBeInTheDocument()
 
     isiLogin('  petugas@contoh.id ', 'rahasia')
-    expect(await screen.findByRole('heading', { name: 'Input Harga' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Input harga harian' })).toBeInTheDocument()
     expect(masuk).toHaveBeenCalledWith('petugas@contoh.id', 'rahasia')
   })
 
@@ -66,7 +66,7 @@ describe('route terproteksi', () => {
     const keluar = vi.fn(async () => {})
     renderDengan({ status: 'masuk', email: 'baru@contoh.id', peran: null, keluar }, '/input')
     expect(screen.getByRole('heading', { name: 'Akun belum terdaftar' })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Input Harga' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Input harga harian' })).not.toBeInTheDocument()
     fireEvent.click(within(screen.getByRole('main')).getByRole('button', { name: 'Keluar' }))
     expect(keluar).toHaveBeenCalled()
   })
@@ -78,7 +78,7 @@ describe('route terproteksi', () => {
 
   it('petugas bisa membuka /input tetapi tidak /kelola', () => {
     const { unmount } = renderDengan({ status: 'masuk', peran: 'petugas' }, '/input')
-    expect(screen.getByRole('heading', { name: 'Input Harga' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Input harga harian' })).toBeInTheDocument()
     unmount()
 
     renderDengan({ status: 'masuk', peran: 'petugas' }, '/kelola')
@@ -116,7 +116,7 @@ describe('halaman login', () => {
 
   it('langsung diarahkan ke /input kalau sudah masuk', () => {
     renderDengan({ status: 'masuk', peran: 'petugas' }, '/login')
-    expect(screen.getByRole('heading', { name: 'Input Harga' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Input harga harian' })).toBeInTheDocument()
   })
 })
 
