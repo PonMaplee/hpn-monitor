@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { getHarga, getKomoditas, getProvinsi } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { formatRupiah, formatTanggal } from '../lib/format'
@@ -11,7 +12,7 @@ import {
   urutkanHargaProvinsi,
   type UrutanHargaProvinsi,
 } from '../lib/harga-provinsi'
-import { hargaHarian as hargaContoh } from '../mocks/harga'
+import { tanggalAcuanHarga } from '../lib/periode-harga'
 import type { Komoditas } from '../types'
 import './provinsi.css'
 
@@ -36,9 +37,6 @@ type DataHarga =
       baris: ReturnType<typeof buatBarisHargaProvinsi>
       rentang: ReturnType<typeof rentangHargaProvinsi>
     }
-
-const kalenderJakarta = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' })
-const tanggalAkhirContoh = hargaContoh.reduce((akhir, { tanggal }) => tanggal > akhir ? tanggal : akhir, '')
 
 function HargaKosong() {
   return (
@@ -78,8 +76,8 @@ function IkonUrut({ arah }: { arah?: UrutanHargaProvinsi['arah'] }) {
 export default function Provinsi() {
   const { tersedia } = useAuth()
   const [data, setData] = useState<DataHarga>({ status: 'memuat' })
-  const [tanggalHariIni] = useState(() => kalenderJakarta.format(new Date()))
-  const tanggalAkhir = tersedia || !tanggalAkhirContoh ? tanggalHariIni : tanggalAkhirContoh
+  const [sekarang] = useState(() => new Date())
+  const tanggalAkhir = tanggalAcuanHarga(tersedia, sekarang)
 
   useEffect(() => {
     let batal = false
@@ -179,10 +177,19 @@ function TabelHargaProvinsi({ data }: { data: Extract<DataHarga, { status: 'siap
                   const arah = urutan.kolom === id ? urutan.arah : undefined
                   return (
                     <th key={id} scope="col" aria-sort={arah}>
-                      <button type="button" onClick={() => ubahUrutan(id)}>
-                        <span>{nama}</span>
-                        <IkonUrut arah={arah} />
-                      </button>
+                      {id === 'provinsi' ? (
+                        <button type="button" onClick={() => ubahUrutan(id)}>
+                          <span>{nama}</span>
+                          <IkonUrut arah={arah} />
+                        </button>
+                      ) : (
+                        <div className="harga-provinsi__kepala-komoditas">
+                          <Link to={`/komoditas/${id}`}>{nama}</Link>
+                          <button type="button" aria-label={`Urutkan harga ${nama}`} onClick={() => ubahUrutan(id)}>
+                            <IkonUrut arah={arah} />
+                          </button>
+                        </div>
+                      )}
                     </th>
                   )
                 })}

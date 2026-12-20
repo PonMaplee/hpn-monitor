@@ -5,6 +5,7 @@ import { AppRoutes } from '../App'
 import * as api from '../lib/api'
 import { AuthContext, authKeluar } from '../lib/auth'
 import { batasTanggalHargaProvinsi } from '../lib/harga-provinsi'
+import { tanggalHariIniWit } from '../lib/validasi-harga'
 import { komoditas } from '../mocks/harga'
 import Provinsi from './Provinsi'
 
@@ -30,12 +31,18 @@ describe('halaman harga per provinsi', () => {
     expect(await screen.findAllByRole('columnheader')).toHaveLength(komoditas.length + 1)
     expect(screen.getAllByText('Tertinggi')).toHaveLength(komoditas.length)
     expect(screen.getAllByText('Terendah')).toHaveLength(komoditas.length)
+
+    const [beras] = komoditas
+    const tautan = screen.getByRole('link', { name: beras.nama })
+    expect(tautan).toHaveAttribute('href', `/komoditas/${beras.id}`)
+    fireEvent.click(tautan)
+    expect(await screen.findByRole('heading', { name: beras.nama })).toBeInTheDocument()
   })
 
   it('mengubah arah urutan dan menampilkan hasil pencarian atau pesan kosong', async () => {
-    render(<Provinsi />)
+    render(<Provinsi />, { wrapper: MemoryRouter })
 
-    const beras = await screen.findByRole('button', { name: komoditas[0].nama })
+    const beras = await screen.findByRole('button', { name: `Urutkan harga ${komoditas[0].nama}` })
     expect(beras.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
     fireEvent.click(beras)
     expect(beras.closest('th')).toHaveAttribute('aria-sort', 'ascending')
@@ -65,9 +72,9 @@ describe('halaman harga per provinsi', () => {
     expect(ambilHarga).toHaveBeenCalledWith({ pasarId: null, tanggalMulai: '2026-09-15', tanggalAkhir: '2026-12-13' })
   })
 
-  it('membatasi harga Supabase hingga hari ini menurut waktu Jakarta', async () => {
+  it('membatasi harga Supabase hingga hari ini menurut WIT', async () => {
     const ambilHarga = vi.spyOn(api, 'getHarga').mockResolvedValue([])
-    const tanggalAkhir = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(new Date())
+    const tanggalAkhir = tanggalHariIniWit()
     render(
       <AuthContext.Provider value={{ ...authKeluar, tersedia: true }}>
         <Provinsi />

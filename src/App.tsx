@@ -4,6 +4,7 @@ import Layout from './components/Layout'
 import RuteTerlindung from './components/RuteTerlindung'
 import Dashboard from './pages/Dashboard'
 import InputHarga from './pages/Input'
+import Komoditas from './pages/Komoditas'
 import Login from './pages/Login'
 import NotFound from './pages/NotFound'
 import Provinsi from './pages/Provinsi'
@@ -23,6 +24,7 @@ export function AppRoutes() {
       <Route element={<Layout />}>
         <Route path="/" element={<Dashboard />} />
         <Route path="/provinsi" element={<Provinsi />} />
+        <Route path="/komoditas/:id" element={<Komoditas />} />
         <Route path="/login" element={<Login />} />
         <Route element={<RuteTerlindung />}>
           <Route path="/input" element={<InputHarga />} />
