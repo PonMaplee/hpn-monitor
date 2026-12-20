@@ -77,6 +77,39 @@
   text-decoration: underline double;
 }
 
+.harga-provinsi__kepala-komoditas {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.harga-provinsi__kepala-komoditas a {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: flex-end;
+  color: var(--provinsi-nila);
+  text-align: right;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.harga-provinsi__kepala-komoditas a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.harga-provinsi__kepala-komoditas a:active {
+  color: var(--provinsi-tinta);
+}
+
+.harga-provinsi thead .harga-provinsi__kepala-komoditas button {
+  width: 44px;
+  flex-shrink: 0;
+  justify-content: center;
+}
+
 .harga-provinsi tbody :is(th, td) {
   padding: 12px;
   text-align: right;

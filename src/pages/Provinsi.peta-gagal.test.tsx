@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { expect, it, vi } from 'vitest'
 import * as api from '../lib/api'
 import Provinsi from './Provinsi'
@@ -13,7 +14,7 @@ vi.mock('./PetaHargaProvinsi', () => {
 })
 
 it('tetap menampilkan tabel provinsi jika berkas peta gagal dimuat', async () => {
-  render(<Provinsi />)
+  render(<Provinsi />, { wrapper: MemoryRouter })
 
   expect(await screen.findByRole('alert')).toHaveTextContent('Peta gagal dimuat.')
   expect(screen.getByRole('table', { name: 'Harga terbaru per komoditas dan provinsi' })).toBeInTheDocument()
