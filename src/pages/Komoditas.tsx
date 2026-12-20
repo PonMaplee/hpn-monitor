@@ -7,6 +7,7 @@ import { formatRupiah, formatTanggal } from '../lib/format'
 import { batasTanggalHargaProvinsi, JUMLAH_HARI_HARGA_PROVINSI } from '../lib/harga-provinsi'
 import { tanggalAcuanHarga } from '../lib/periode-harga'
 import type { Komoditas as DataKomoditas } from '../types'
+import TombolEksporCsv from './TombolEksporCsv'
 
 type RingkasanKomoditas = NonNullable<ReturnType<typeof ringkasHargaKomoditas>>
 
@@ -111,7 +112,7 @@ function DetailKomoditas({ id }: { id: number | null }) {
           {data.ringkasan ? (
             <RingkasanHarga
               ringkasan={data.ringkasan}
-              satuan={data.komoditas.satuan}
+              komoditas={data.komoditas}
               dataHariIni={tersedia && data.ringkasan.tanggal === tanggalAkhir}
             />
           ) : (
@@ -126,11 +127,16 @@ function DetailKomoditas({ id }: { id: number | null }) {
   )
 }
 
-function RingkasanHarga({ ringkasan, satuan, dataHariIni }: {
+function RingkasanHarga({ ringkasan, komoditas, dataHariIni }: {
   ringkasan: RingkasanKomoditas
-  satuan: string
+  komoditas: DataKomoditas
   dataHariIni: boolean
 }) {
+  const { id, nama, satuan } = komoditas
+  const barisEkspor = ringkasan.baris.flatMap(({ provinsi, harga }) => harga === null
+    ? []
+    : [{ tanggal: ringkasan.tanggal, provinsi: provinsi.nama, komoditas: nama, harga }])
+
   return (
     <>
       <p id="tanggal-detail-komoditas" className="mt-1 text-sm text-tinta-redup">
@@ -166,7 +172,10 @@ function RingkasanHarga({ ringkasan, satuan, dataHariIni }: {
         </div>
       </dl>
 
-      <h2 id="judul-tabel-komoditas" className="mt-8 text-xl font-semibold">Harga per provinsi</h2>
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="judul-tabel-komoditas" className="text-xl font-semibold">Harga per provinsi</h2>
+        <TombolEksporCsv baris={barisEkspor} namaFile={`harga-komoditas-${id}-${ringkasan.tanggal}.csv`} />
+      </div>
       <table
         className="mt-3 w-full table-fixed border-collapse border border-garis bg-permukaan text-sm"
         aria-labelledby="judul-tabel-komoditas"

@@ -14,6 +14,7 @@ import {
 } from '../lib/harga-provinsi'
 import { tanggalAcuanHarga } from '../lib/periode-harga'
 import type { Komoditas } from '../types'
+import TombolEksporCsv from './TombolEksporCsv'
 import './provinsi.css'
 
 const PetaHargaProvinsi = lazy(() =>
@@ -142,6 +143,12 @@ function TabelHargaProvinsi({ data }: { data: Extract<DataHarga, { status: 'siap
   const [kataKunci, setKataKunci] = useState('')
   const [urutan, setUrutan] = useState<UrutanHargaProvinsi>({ kolom: 'provinsi', arah: 'ascending' })
   const hasil = urutkanHargaProvinsi(cariHargaProvinsi(barisHarga, kataKunci), urutan)
+  const barisEkspor = hasil.flatMap(({ provinsi, harga }) => komoditas.flatMap(({ id, nama }) => {
+    const catatan = harga.get(id)
+    return catatan
+      ? [{ tanggal: catatan.tanggal, provinsi: provinsi.nama, komoditas: nama, harga: catatan.harga }]
+      : []
+  }))
 
   function ubahUrutan(kolom: UrutanHargaProvinsi['kolom']) {
     setUrutan((sebelumnya) => ({
@@ -163,9 +170,15 @@ function TabelHargaProvinsi({ data }: { data: Extract<DataHarga, { status: 'siap
               onChange={(event) => setKataKunci(event.target.value)}
             />
           </div>
-          <p className="harga-provinsi__redup text-sm" role="status">
-            {hasil.length} dari {barisHarga.length} provinsi
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="harga-provinsi__redup text-sm" role="status">
+              {hasil.length} dari {barisHarga.length} provinsi
+              {hasil.length > 0 && barisEkspor.length === 0 && (
+                <span className="block">Tidak ada harga untuk diekspor.</span>
+              )}
+            </p>
+            <TombolEksporCsv baris={barisEkspor} namaFile="harga-provinsi.csv" />
+          </div>
         </div>
 
         <div id="tabel-harga-provinsi" className="harga-provinsi__tabel" role="region" aria-label="Tabel harga per provinsi" tabIndex={0}>
