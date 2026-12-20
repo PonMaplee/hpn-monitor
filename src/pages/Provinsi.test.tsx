@@ -6,7 +6,7 @@ import * as api from '../lib/api'
 import { AuthContext, authKeluar } from '../lib/auth'
 import { batasTanggalHargaProvinsi } from '../lib/harga-provinsi'
 import { tanggalHariIniWit } from '../lib/validasi-harga'
-import { komoditas } from '../mocks/harga'
+import { hargaHarian, komoditas, provinsi } from '../mocks/harga'
 import Provinsi from './Provinsi'
 
 vi.mock('../lib/api', async (importOriginal) => {
@@ -70,6 +70,24 @@ describe('halaman harga per provinsi', () => {
     expect(screen.getByText('Sumber data: data contoh HPN Monitor.')).toBeInTheDocument()
     expect(screen.getByText('Harga terbaru dalam 90 hari hingga 13 Des 2026.')).toBeInTheDocument()
     expect(ambilHarga).toHaveBeenCalledWith({ pasarId: null, tanggalMulai: '2026-09-15', tanggalAkhir: '2026-12-13' })
+  })
+
+  it('menonaktifkan ekspor jika provinsi yang cocok belum memiliki harga', async () => {
+    const bali = provinsi.find(({ nama }) => nama === 'Bali')!
+    vi.spyOn(api, 'getHarga').mockResolvedValue(hargaHarian.filter(({ provinsi_id }) => provinsi_id !== bali.id))
+    render(<Provinsi />, { wrapper: MemoryRouter })
+
+    const ekspor = await screen.findByRole('button', { name: 'Ekspor CSV' })
+    expect(ekspor).toBeEnabled()
+
+    const cari = screen.getByRole('searchbox', { name: 'Cari provinsi' })
+    fireEvent.change(cari, { target: { value: 'Bali' } })
+    expect(screen.getByRole('rowheader', { name: 'Bali' })).toBeInTheDocument()
+    expect(screen.getByText('Tidak ada harga untuk diekspor.')).toBeInTheDocument()
+    expect(ekspor).toBeDisabled()
+
+    fireEvent.change(cari, { target: { value: 'tidak ditemukan' } })
+    expect(ekspor).toBeDisabled()
   })
 
   it('membatasi harga Supabase hingga hari ini menurut WIT', async () => {

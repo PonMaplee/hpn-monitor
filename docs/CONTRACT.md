@@ -142,6 +142,12 @@ susunRingkasan(komoditas, harga): RingkasanHari | null
 - `ringkasHargaKomoditas(komoditasId, daftarProvinsi, hargaHarian)` memakai satu tanggal terbaru dari catatan tingkat provinsi untuk komoditas tersebut. Rata-rata nasional dibulatkan ke Rupiah. Nilai tertinggi dan terendah mencakup semua provinsi yang seri. Baris provinsi tanpa harga pada tanggal itu bernilai `null`.
 - Detail komoditas memakai periode inklusif 90 hari dengan acuan WIT yang sama dengan halaman provinsi. Query harga mengirim `komoditasId`, `pasarId: null`, dan kedua batas tanggal.
 
+## Ekspor harga (`src/lib/ekspor-csv.ts`)
+
+- `buatCsvHarga(baris)` menerima daftar `BarisEksporHarga` dengan kolom `tanggal,provinsi,komoditas,harga` dalam urutan tersebut. CSV menggunakan UTF-8 tanpa BOM, pemisah koma, dan akhir baris CRLF. Tanggal memakai `YYYY-MM-DD` dan harga adalah angka rupiah tanpa pemisah ribuan.
+- Nama yang berisi koma, kutip, atau baris baru diapit kutip ganda. Kutip di dalam nama digandakan. Nama dengan awalan yang dapat dibaca sebagai formula spreadsheet diberi apostrof untuk menandainya sebagai teks.
+- Tabel Provinsi mengekspor satu rekaman per sel berharga sesuai hasil pencarian dan urutan tabel, memakai tanggal masing-masing catatan. Detail Komoditas memakai tanggal laporan dan urutan provinsi pada tabel detail. Kedua halaman melewati entri tanpa harga.
+
 ## Peta harga provinsi (`src/lib/skala-harga.ts`)
 
 - `buatSkalaHarga(terendah, tertinggi)` membagi rentang Rupiah bulat menjadi maksimal lima kelas inklusif. Jika semua harga sama, hasilnya satu kelas berwarna tengah.
