@@ -128,13 +128,25 @@ susunRingkasan(komoditas, harga): RingkasanHari | null
 
 ## Tabel harga provinsi (`src/lib/harga-provinsi.ts`)
 
-- Halaman `/provinsi` mengirim `pasarId: null` dan batas tanggal inklusif dari `batasTanggalHargaProvinsi(tanggalAkhir)` ke `getHarga`. Rentang 90 hari berakhir hari ini (WIB) untuk Supabase, atau pada tanggal terakhir di dataset contoh. Catatan di luar periode tidak ditampilkan sebagai harga terbaru.
+- Halaman `/provinsi` mengirim `pasarId: null` dan batas tanggal inklusif dari `batasTanggalHargaProvinsi(tanggalAkhir)` ke `getHarga`. Fungsi `tanggalAcuanHarga(tersedia, sekarang)` memakai hari ini menurut WIT untuk Supabase, atau tanggal terakhir di dataset contoh. Catatan di luar periode 90 hari tidak ditampilkan.
 
 - `buatBarisHargaProvinsi(daftarProvinsi, hargaHarian)` memilih catatan terbaru per pasangan provinsi dan komoditas. Catatan pasar diabaikan. Harga yang belum tercatat tidak memiliki entri.
 - `cariHargaProvinsi(baris, kataKunci)` mencari potongan nama provinsi dan mengabaikan kapitalisasi serta spasi di tepi kata kunci.
 - `urutkanHargaProvinsi(baris, { kolom, arah })` mengembalikan salinan baris terurut. Kolom berupa `'provinsi'` atau ID komoditas. Arah berupa `'ascending'` atau `'descending'`. Harga kosong selalu di akhir.
 - `rentangHargaProvinsi(baris)` mengembalikan harga terendah dan tertinggi per ID komoditas. Halaman menghitung rentang dari seluruh provinsi sebelum pencarian.
 - Ikon sortir SVG `arrow-up`, `arrow-down`, dan `arrow-up-down` diadaptasi dari [Lucide](https://github.com/lucide-icons/lucide/tree/800d7ece06c5849706e449a2de95437cdc769bf8/icons). Lisensi disalin ke `public/lucide-LICENSE.txt`.
+
+## Detail komoditas (`src/lib/detail-komoditas.ts`)
+
+- `bacaIdKomoditas(nilai)` menerima ID bilangan bulat positif yang aman ditampung sebagai `number`. ID lain menghasilkan `null`.
+- `ringkasHargaKomoditas(komoditasId, daftarProvinsi, hargaHarian)` memakai satu tanggal terbaru dari catatan tingkat provinsi untuk komoditas tersebut. Rata-rata nasional dibulatkan ke Rupiah. Nilai tertinggi dan terendah mencakup semua provinsi yang seri. Baris provinsi tanpa harga pada tanggal itu bernilai `null`.
+- Detail komoditas memakai periode inklusif 90 hari dengan acuan WIT yang sama dengan halaman provinsi. Query harga mengirim `komoditasId`, `pasarId: null`, dan kedua batas tanggal.
+
+## Ekspor harga (`src/lib/ekspor-csv.ts`)
+
+- `buatCsvHarga(baris)` menerima daftar `BarisEksporHarga` dengan kolom `tanggal,provinsi,komoditas,harga` dalam urutan tersebut. CSV menggunakan UTF-8 tanpa BOM, pemisah koma, dan akhir baris CRLF. Tanggal memakai `YYYY-MM-DD` dan harga adalah angka rupiah tanpa pemisah ribuan.
+- Nama yang berisi koma, kutip, atau baris baru diapit kutip ganda. Kutip di dalam nama digandakan. Nama dengan awalan yang dapat dibaca sebagai formula spreadsheet diberi apostrof untuk menandainya sebagai teks.
+- Tabel Provinsi mengekspor satu rekaman per sel berharga sesuai hasil pencarian dan urutan tabel, memakai tanggal masing-masing catatan. Detail Komoditas memakai tanggal laporan dan urutan provinsi pada tabel detail. Kedua halaman melewati entri tanpa harga.
 
 ## Peta harga provinsi (`src/lib/skala-harga.ts`)
 
