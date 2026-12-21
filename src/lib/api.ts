@@ -14,8 +14,19 @@ export interface HargaFilter {
   tanggalAkhir?: string // YYYY-MM-DD, inklusif
 }
 
-// PostgREST memotong hasil di 1000 baris tanpa error, jadi harga diambil per halaman.
+// PostgREST memotong hasil di 1000 baris tanpa error, jadi daftar panjang diambil per halaman.
 export const UKURAN_HALAMAN = 1000
+
+export interface NilaiKomoditas {
+  nama: string
+  satuan: string
+}
+
+export interface NilaiPasar {
+  nama: string
+  provinsiId: number
+  kota: string | null
+}
 
 const KOLOM_HARGA = 'id, komoditas_id, provinsi_id, pasar_id, tanggal, harga'
 const KOLOM_PASAR = 'id, nama, provinsi_id, kota'
@@ -86,6 +97,24 @@ export function buatApi(client: SupabaseClient | null) {
     )
   }
 
+  async function getSemuaPasar(): Promise<Pasar[]> {
+    // Mock belum memuat pasar. Nama pasar tidak dikarang di sini.
+    if (!client) return []
+    const hasil: Pasar[] = []
+    for (let dari = 0; ; dari += UKURAN_HALAMAN) {
+      const halaman = periksa<Pasar>(
+        await client
+          .from('pasar')
+          .select(KOLOM_PASAR)
+          .order('nama')
+          .order('id')
+          .range(dari, dari + UKURAN_HALAMAN - 1),
+      )
+      hasil.push(...halaman)
+      if (halaman.length < UKURAN_HALAMAN) return hasil
+    }
+  }
+
   async function simpanHargaHarian(nilai: HargaTervalidasi): Promise<void> {
     if (!client) {
       throw new GagalSimpan('KONEKSI_KOSONG', 'Database belum terhubung')
@@ -94,7 +123,85 @@ export function buatApi(client: SupabaseClient | null) {
     if (error) throw error
   }
 
-  return { getKomoditas, getProvinsi, getHarga, getPasar, simpanHargaHarian }
+  type HasilTulis = {
+    error: { code?: string; message?: string } | null
+    data?: { id: number }[] | null
+  }
+
+  async function tulis(jalankan: () => PromiseLike<HasilTulis>, wajibAdaBaris = false): Promise<void> {
+    if (!client) throw new GagalSimpan('KONEKSI_KOSONG', 'Database belum terhubung')
+    const { error, data } = await jalankan()
+    if (error) throw error
+    // RLS menolak update/delete tanpa error: HTTP 204 dan 0 baris.
+    if (wajibAdaBaris && (!data || data.length === 0)) {
+      throw new GagalSimpan('42501', 'Perubahan ditolak karena bukan admin')
+    }
+  }
+
+  async function tambahKomoditas(nilai: NilaiKomoditas): Promise<void> {
+    await tulis(() => client!.from('komoditas').insert({ nama: nilai.nama, satuan: nilai.satuan }))
+  }
+
+  async function ubahKomoditas(id: number, nilai: NilaiKomoditas): Promise<void> {
+    await tulis(
+      () => client!.from('komoditas').update({ nama: nilai.nama, satuan: nilai.satuan }).eq('id', id).select('id'),
+      true,
+    )
+  }
+
+  async function hapusKomoditas(id: number): Promise<void> {
+    await tulis(() => client!.from('komoditas').delete().eq('id', id).select('id'), true)
+  }
+
+  async function tambahPasar(nilai: NilaiPasar): Promise<void> {
+    await tulis(() =>
+      client!.from('pasar').insert({ nama: nilai.nama, provinsi_id: nilai.provinsiId, kota: nilai.kota }),
+    )
+  }
+
+  async function ubahPasar(id: number, nilai: NilaiPasar): Promise<void> {
+    await tulis(
+      () =>
+        client!
+          .from('pasar')
+          .update({ nama: nilai.nama, provinsi_id: nilai.provinsiId, kota: nilai.kota })
+          .eq('id', id)
+          .select('id'),
+      true,
+    )
+  }
+
+  async function hapusPasar(id: number): Promise<void> {
+    await tulis(() => client!.from('pasar').delete().eq('id', id).select('id'), true)
+  }
+
+  return {
+    getKomoditas,
+    getProvinsi,
+    getHarga,
+    getPasar,
+    getSemuaPasar,
+    simpanHargaHarian,
+    tambahKomoditas,
+    ubahKomoditas,
+    hapusKomoditas,
+    tambahPasar,
+    ubahPasar,
+    hapusPasar,
+  }
 }
 
-export const { getKomoditas, getProvinsi, getHarga, getPasar, simpanHargaHarian } = buatApi(supabase)
+export const {
+  getKomoditas,
+  getProvinsi,
+  getHarga,
+  getPasar,
+  getSemuaPasar,
+  simpanHargaHarian,
+  tambahKomoditas,
+  ubahKomoditas,
+  hapusKomoditas,
+  tambahPasar,
+  ubahPasar,
+  hapusPasar,
+} = buatApi(supabase)

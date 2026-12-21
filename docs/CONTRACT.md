@@ -61,15 +61,25 @@ getKomoditas(): Promise<Komoditas[]>               // urut nama
 getProvinsi(): Promise<Provinsi[]>                 // urut kode BPS (barat ke timur)
 getHarga(filter?: HargaFilter): Promise<HargaHarian[]>  // urut tanggal, lalu id
 getPasar(provinsiId: number): Promise<Pasar[]>     // pasar satu provinsi, urut nama
+getSemuaPasar(): Promise<Pasar[]>                  // semua pasar, urut nama lalu id, per halaman 1000
 simpanHargaHarian(nilai: HargaTervalidasi): Promise<void>
+tambahKomoditas(nilai: NilaiKomoditas): Promise<void>
+ubahKomoditas(id: number, nilai: NilaiKomoditas): Promise<void>
+hapusKomoditas(id: number): Promise<void>
+tambahPasar(nilai: NilaiPasar): Promise<void>
+ubahPasar(id: number, nilai: NilaiPasar): Promise<void>
+hapusPasar(id: number): Promise<void>
 ```
 
+`NilaiKomoditas` berisi `nama` dan `satuan`. `NilaiPasar` berisi `nama`, `provinsiId`, dan `kota` (`string | null`).
+
 - Semua fungsi baca melempar `Error` berpesan `Gagal memuat data dari Supabase: ...` kalau query gagal. Layar menangkapnya dan menampilkan pesan, bukan layar kosong.
-- `getHarga` mengambil data per halaman 1000 baris sampai habis, karena Supabase diam-diam memotong hasil di 1000 baris. Tetap kirim rentang tanggal kalau tidak butuh semua riwayat.
+- `getHarga` dan `getSemuaPasar` mengambil data per halaman 1000 baris sampai habis, karena Supabase diam-diam memotong hasil di 1000 baris. Tetap kirim rentang tanggal kalau tidak butuh semua riwayat harga.
 - `saringHarga(data, filter)` adalah logika filter murni yang dipakai jalur mock; boleh dipakai ulang di layar.
 - Untuk test, `buatApi(client)` membuat set fungsi yang sama dengan client tertentu (`null` = mock).
-- `getPasar` tanpa Supabase mengembalikan daftar kosong, karena mock tidak memuat pasar dan nama pasar tidak dikarang.
+- `getPasar` dan `getSemuaPasar` tanpa Supabase mengembalikan daftar kosong, karena mock tidak memuat pasar dan nama pasar tidak dikarang.
 - `simpanHargaHarian` menulis ke `harga_harian`. `dibuat_oleh` tidak dikirim; trigger database mengisinya dari sesi. Tanpa Supabase, fungsi menolak dengan kode `KONEKSI_KOSONG` dan tidak menulis ke mock. Galat tulis dilempar apa adanya supaya `pesanGagalSimpan` bisa memetakan kodenya.
+- Fungsi tulis kelola (`tambah`/`ubah`/`hapus` komoditas dan pasar) juga menolak dengan `KONEKSI_KOSONG` tanpa Supabase. Update dan delete yang mengubah 0 baris (RLS menolak tanpa error) dilempar sebagai kode `42501`.
 
 ## Validasi dan kirim harga (tiket #13)
 
@@ -87,6 +97,19 @@ class GagalSimpan extends Error                    // code: string, dipakai simp
 ```
 
 `HargaTervalidasi` memuat `komoditasId`, `provinsiId`, `pasarId` (semua wajib di form), `tanggal` (`YYYY-MM-DD`, tidak lewat dari hari ini zona WIT / `Asia/Jayapura`), dan `harga` (integer rupiah `> 0`, maksimal `2147483647`). Titik ribuan Indonesia (`13.500`) diterima. `pasar_id` di database boleh null untuk rata-rata provinsi; form ini mewajibkan pasar. `bacaHarga` menerima `13500` atau `13.500` dan menolak desimal, nol, dan nilai di atas `2147483647`.
+
+## Kelola komoditas dan pasar (tiket #14)
+
+Validasi dan alur hapus di `src/lib/kelola.ts`. Layar `/kelola` memakai `api.ts`.
+
+```ts
+validasiKomoditas(input, daftar, kecualiId?): HasilKelola
+validasiPasar(input, daftar, kecualiId?): HasilPasar
+jalankanHapus(dikonfirmasi, hapus): Promise<HasilHapus>
+pesanGagalKelola(galat, operasi?: 'simpan' | 'hapus'): string
+```
+
+Nama dibandingkan setelah `trim` dan tanpa membedakan huruf, sama seperti indeks unik di database. Duplikat pasar hanya di provinsi yang sama. `jalankanHapus` tidak memanggil penghapusan bila belum dikonfirmasi. Kode `23503` berarti hapus ditolak karena masih dipakai harga, atau simpan ditolak karena data terkait tidak ditemukan. Kalau tulis berhasil tetapi daftar gagal dimuat ulang, layar bilang data sudah tersimpan. Proteksi route `/kelola` tetap milik tiket #3.
 
 ## Login (`src/lib/auth.ts`)
 
