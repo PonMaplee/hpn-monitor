@@ -2,6 +2,8 @@
 
 Aplikasi web untuk memantau harga pangan di seluruh provinsi Indonesia.
 
+**Aplikasi live:** https://hpn-monitor.vercel.app (deploy otomatis dari `main` lewat Vercel)
+
 - Frontend: React + Vite + TypeScript + Tailwind
 - Database & Auth: Supabase
 - Test: Vitest + Testing Library
