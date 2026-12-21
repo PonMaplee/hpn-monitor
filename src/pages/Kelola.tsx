@@ -33,9 +33,9 @@ const kelasBidangPilih =
 const kelasSekunder =
   'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-garis-tegas bg-permukaan px-4 text-sm font-semibold text-tinta transition-colors duration-150 hover:bg-kertas active:border-tinta active:bg-garis active:underline motion-reduce:transition-none disabled:cursor-not-allowed disabled:border-garis disabled:bg-kertas disabled:text-tinta-redup disabled:no-underline'
 const kelasUtama =
-  'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-nila px-5 font-semibold text-white transition-opacity duration-150 hover:opacity-90 active:opacity-80 disabled:cursor-not-allowed disabled:bg-tinta-redup disabled:hover:opacity-100 motion-reduce:transition-none'
+  'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-nila px-5 font-semibold text-permukaan transition-opacity duration-150 hover:opacity-90 active:opacity-80 disabled:cursor-not-allowed disabled:bg-tinta-redup disabled:hover:opacity-100 motion-reduce:transition-none'
 const kelasHapus =
-  'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-naik px-5 font-semibold text-white transition-opacity duration-150 hover:opacity-90 active:opacity-80 disabled:cursor-not-allowed disabled:bg-tinta-redup disabled:text-permukaan disabled:hover:opacity-100 motion-reduce:transition-none'
+  'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-naik px-5 font-semibold text-permukaan transition-opacity duration-150 hover:opacity-90 active:opacity-80 disabled:cursor-not-allowed disabled:bg-tinta-redup disabled:text-permukaan disabled:hover:opacity-100 motion-reduce:transition-none'
 const kelasTabel = 'mt-4 overflow-x-auto border border-garis bg-permukaan sm:max-h-[65vh] sm:overflow-auto'
 const kelasKepala = 'sticky top-0 bg-kertas px-3 py-3 font-semibold'
 const kelasBaris = 'border-b border-garis last:border-b-0 hover:bg-kertas'
