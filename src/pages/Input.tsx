@@ -166,6 +166,11 @@ export default function InputHarga() {
     <section className="max-w-xl">
       <h1 className="text-[28px] font-bold leading-tight">Input harga harian</h1>
       <p className="mt-2 text-tinta-redup">Catat satu harga untuk satu komoditas di satu pasar. Semua isian wajib.</p>
+      <p className="mt-2">
+        <a className="inline-flex min-h-11 items-center font-semibold text-nila underline" href="/input/impor">
+          Impor dari CSV
+        </a>
+      </p>
 
       {muat === 'memuat' ? (
         <p className="mt-6 text-tinta-redup" role="status">

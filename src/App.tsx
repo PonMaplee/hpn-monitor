@@ -3,6 +3,7 @@ import AuthProvider from './components/AuthProvider'
 import Layout from './components/Layout'
 import RuteTerlindung from './components/RuteTerlindung'
 import Dashboard from './pages/Dashboard'
+import ImporHarga from './pages/Impor'
 import InputHarga from './pages/Input'
 import Kelola from './pages/Kelola'
 import Komoditas from './pages/Komoditas'
@@ -20,6 +21,7 @@ export function AppRoutes() {
         <Route path="/login" element={<Login />} />
         <Route element={<RuteTerlindung />}>
           <Route path="/input" element={<InputHarga />} />
+          <Route path="/input/impor" element={<ImporHarga />} />
         </Route>
         <Route element={<RuteTerlindung peran="admin" />}>
           <Route path="/kelola" element={<Kelola />} />
