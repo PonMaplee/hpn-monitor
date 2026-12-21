@@ -204,6 +204,17 @@ susunRingkasan(komoditas, harga): RingkasanHari | null
 - `rentangTanggalValid(filter)` memastikan tanggal mulai tidak melewati tanggal akhir.
 - `ubahQueryFilter(parameter, filter)` memperbarui parameter filter sambil mempertahankan parameter URL lain.
 
+## Deteksi lonjakan (`src/lib/lonjakan.ts`)
+
+```ts
+geserHari(tanggal: string, hari: number): string
+tanggalPembandingLonjakan(harga, tanggal, jendelaHari = 7): string | null
+deteksiLonjakan(harga, { batasPersen = 10, jendelaHari = 7 }): HasilLonjakan
+bacaBatasKenaikan(teks: string): { ok: true, nilai: number } | { ok: false, pesan: string }
+```
+
+Hanya baris `pasar_id === null`. Tanggal acuan adalah tanggal terakhir di data. Pembanding adalah harga pada tanggal acuan dikurangi `jendelaHari`; jika tanggal itu tidak ada, dipakai tanggal paling awal di jendela tersebut. Jika jarak pembanding kurang dari 5 hari, lonjakan tidak ditampilkan. Lonjakan jika kenaikan **lebih besar** dari batas (default 10%). Rata-rata nasional memakai `rataRata` dari ringkasan, hanya dari provinsi yang punya harga di tanggal acuan **dan** tanggal pembanding, supaya provinsi yang baru atau berhenti melapor tidak memicu lonjakan palsu. Banner dashboard memakai `HasilLonjakan.komoditas`; tabel memakai `HasilLonjakan.provinsi`. Query peringatan selalu mengirim `pasarId: null` dan jendela 7 hari sampai tanggal akhir filter, atau sampai `tanggalAcuanHarga` bila filter tidak punya tanggal akhir.
+
 ## Aturan pemakaian
 
 - Harga selalu `number` rupiah; tanggal string `YYYY-MM-DD`.

@@ -4,6 +4,7 @@ import { getHarga, getKomoditas, getProvinsi } from '../lib/api'
 import { formatPersen, formatRupiah, formatTanggal } from '../lib/format'
 import { bacaFilterHarga, filterUntukApi, rentangTanggalValid, ubahQueryFilter, type FilterHargaURL } from '../lib/filter-harga'
 import { susunRingkasan } from '../lib/ringkasan'
+import PeringatanLonjakan from './PeringatanLonjakan'
 import TrenHarga from '../components/TrenHarga'
 import type { HargaHarian, Komoditas, Provinsi } from '../types'
 
@@ -134,6 +135,15 @@ export default function Dashboard() {
         </div>
         {!tanggalValid && <p className="mt-2 text-sm text-naik" role="alert">Tanggal mulai harus sama atau sebelum tanggal akhir.</p>}
       </fieldset>
+      {tanggalValid && !memuatPilihan && !galatPilihan && (
+        <PeringatanLonjakan
+          komoditasId={filter.komoditasId}
+          provinsiId={filter.provinsiId}
+          tanggalAkhir={filter.tanggalAkhir}
+          daftarKomoditas={daftarKomoditas}
+          daftarProvinsi={daftarProvinsi}
+        />
+      )}
       <h2 className="mt-6 text-xl font-semibold">Harga hari ini</h2>
 
       {status === 'memuat' && (
