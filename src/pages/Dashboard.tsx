@@ -107,29 +107,29 @@ export default function Dashboard() {
         <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">
             Komoditas
-            <select className="min-h-11 min-w-0 border border-garis-tegas bg-permukaan px-3 text-base font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nila" value={filter.komoditasId ?? ''} disabled={memuatPilihan || Boolean(galatPilihan)} onChange={(event) => perbaruiFilter('komoditasId', event.target.value)}>
+            <select className="min-h-11 min-w-0 border border-garis-tegas bg-permukaan px-3 text-base font-normal" value={filter.komoditasId ?? ''} disabled={memuatPilihan || Boolean(galatPilihan)} onChange={(event) => perbaruiFilter('komoditasId', event.target.value)}>
               <option value="">Semua komoditas</option>
               {daftarKomoditas.map((item) => <option key={item.id} value={item.id}>{item.nama}</option>)}
             </select>
           </label>
           <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">
             Provinsi
-            <select className="min-h-11 min-w-0 border border-garis-tegas bg-permukaan px-3 text-base font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nila" value={filter.provinsiId ?? ''} disabled={memuatPilihan || Boolean(galatPilihan)} onChange={(event) => perbaruiFilter('provinsiId', event.target.value)}>
+            <select className="min-h-11 min-w-0 border border-garis-tegas bg-permukaan px-3 text-base font-normal" value={filter.provinsiId ?? ''} disabled={memuatPilihan || Boolean(galatPilihan)} onChange={(event) => perbaruiFilter('provinsiId', event.target.value)}>
               <option value="">Semua provinsi</option>
               {daftarProvinsi.map((item) => <option key={item.id} value={item.id}>{item.nama}</option>)}
             </select>
           </label>
           <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">
             Tanggal mulai
-            <input className="min-h-11 min-w-0 border border-garis-tegas bg-permukaan px-3 text-base font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nila" type="date" value={filter.tanggalMulai ?? ''} max={filter.tanggalAkhir} onChange={(event) => perbaruiFilter('tanggalMulai', event.target.value)} />
+            <input className="min-h-11 min-w-0 border border-garis-tegas bg-permukaan px-3 text-base font-normal" type="date" value={filter.tanggalMulai ?? ''} max={filter.tanggalAkhir} onChange={(event) => perbaruiFilter('tanggalMulai', event.target.value)} />
           </label>
           <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">
             Tanggal akhir
-            <input className="min-h-11 min-w-0 border border-garis-tegas bg-permukaan px-3 text-base font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nila" type="date" value={filter.tanggalAkhir ?? ''} min={filter.tanggalMulai} onChange={(event) => perbaruiFilter('tanggalAkhir', event.target.value)} />
+            <input className="min-h-11 min-w-0 border border-garis-tegas bg-permukaan px-3 text-base font-normal" type="date" value={filter.tanggalAkhir ?? ''} min={filter.tanggalMulai} onChange={(event) => perbaruiFilter('tanggalAkhir', event.target.value)} />
           </label>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <button className="min-h-11 cursor-pointer border border-garis-tegas px-3 text-sm hover:bg-permukaan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nila disabled:cursor-not-allowed disabled:opacity-50" type="button" disabled={!Object.values(filter).some(Boolean)} onClick={() => setSearchParams(ubahQueryFilter(searchParams, {}))}>Hapus filter</button>
+          <button className="min-h-11 cursor-pointer border border-garis-tegas px-3 text-sm hover:bg-permukaan disabled:cursor-not-allowed disabled:opacity-50" type="button" disabled={!Object.values(filter).some(Boolean)} onClick={() => setSearchParams(ubahQueryFilter(searchParams, {}))}>Hapus filter</button>
           <p className="text-sm text-tinta-redup">Pilihan tersimpan di alamat halaman dan bisa dibagikan.</p>
         </div>
         {!tanggalValid && <p className="mt-2 text-sm text-naik" role="alert">Tanggal mulai harus sama atau sebelum tanggal akhir.</p>}
