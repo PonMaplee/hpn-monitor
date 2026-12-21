@@ -162,6 +162,13 @@ susunRingkasan(komoditas, harga): RingkasanHari | null
 - `susunSeriGrafik(daftar, harga)` membuat satu seri per komoditas dari rata-rata harga tingkat provinsi (`pasar_id === null`) pada setiap tanggal.
 - Titik seri berisi tanggal `YYYY-MM-DD` dan harga Rupiah integer; catatan pasar diabaikan.
 
+## Filter dashboard (`src/lib/filter-harga.ts`)
+
+- `bacaFilterHarga(parameter)` membaca `komoditas`, `provinsi`, `mulai`, dan `sampai` dari query URL, mengabaikan nilai yang tidak sah.
+- `filterUntukApi(filter)` menerjemahkan filter URL ke `HargaFilter` dan membatasi data ke harga tingkat provinsi.
+- `rentangTanggalValid(filter)` memastikan tanggal mulai tidak melewati tanggal akhir.
+- `ubahQueryFilter(parameter, filter)` memperbarui parameter filter sambil mempertahankan parameter URL lain.
+
 ## Aturan pemakaian
 
 - Harga selalu `number` rupiah; tanggal string `YYYY-MM-DD`.
