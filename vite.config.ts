@@ -2,7 +2,7 @@
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
-import { mongoDev } from './server/mongo-dev'
+import { mongoDev } from './server/mongo-dev.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
