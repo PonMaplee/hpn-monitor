@@ -1,0 +1,15 @@
+{
+  "name": "hpn-monitor-mongodb",
+  "private": true,
+  "type": "module",
+  "description": "Dataset simulasi 1 juta harga harian untuk demo Big Data. Driver mongodb hanya dipakai skrip di folder ini, bukan aplikasi web.",
+  "scripts": {
+    "check": "node generate-1m.mjs --check",
+    "setup": "node setup.js --reset",
+    "seed": "node generate-1m.mjs --insert",
+    "benchmark": "mongosh --quiet --host 127.0.0.1 --port 27017 benchmark-queries.js"
+  },
+  "dependencies": {
+    "mongodb": "^7.10.1"
+  }
+}

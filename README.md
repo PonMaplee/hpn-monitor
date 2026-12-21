@@ -26,6 +26,8 @@ npm run dev
 
 Kalau `.env` kosong, aplikasi memakai data contoh di `src/mocks/harga.ts`.
 
+Dataset MongoDB 1 juta dokumen untuk demo Big Data ada di [database/mongodb/README.md](database/mongodb/README.md). Aplikasi web tidak membaca database itu.
+
 ## Cek sebelum buka PR
 
 ```bash

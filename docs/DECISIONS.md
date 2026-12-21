@@ -11,6 +11,7 @@ Alasan keputusan teknis. Perubahan keputusan dicatat di sini lewat pull request.
 | Styling | Tailwind CSS v4 | Cepat, konsisten, tanpa file CSS besar |
 | Routing | react-router-dom v7 | Routing SPA standar, `MemoryRouter` mudah diuji |
 | Database | Supabase (Postgres), bukan MongoDB | Data harga relasional + time-series; RLS dan Auth bawaan |
+| Demo Big Data | MongoDB lokal di `database/mongodb/`, di luar aplikasi | UAS butuh 1 juta dokumen dan demo indeks. Layar tetap lewat Supabase. Harga di MongoDB simulasi (`sumber: "data simulasi"`). Driver `mongodb` hanya di `package.json` folder itu |
 | Lint | oxlint (bukan ESLint) | Lebih cepat, konfigurasi minimal |
 | Test | Vitest (bukan Jest) | Native Vite, konfigurasi sama dengan `vite.config.ts` |
 | Auth | Supabase Auth | Satu sumber untuk auth dan RLS |
