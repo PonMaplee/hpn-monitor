@@ -46,6 +46,7 @@ describe('Dashboard', () => {
     expect(kartu?.textContent).toContain('Naik')
     expect(ringkasan.textContent).toContain('13 Des 2026')
     expect(getHarga).toHaveBeenCalledWith({ pasarId: null })
+    expect(getHarga).toHaveBeenCalledWith({ pasarId: null, tanggalMulai: '2026-12-06', tanggalAkhir: '2026-12-13' })
     expect(screen.getByRole('img', { name: 'Tren harga Beras Medium' })).toBeInTheDocument()
     fireEvent.focus(screen.getByRole('group', { name: /Gunakan panah kiri dan kanan/ }))
     expect(screen.getAllByRole('status').at(-1)).toHaveTextContent('Beras Medium, 12 Des 2026: Rp')
@@ -89,12 +90,12 @@ describe('Dashboard', () => {
   it('menyembunyikan banner pada batas 10% dan menampilkannya bila batas diturunkan', async () => {
     vi.mocked(getKomoditas).mockResolvedValue(komoditasPalsu)
     vi.mocked(getHarga).mockResolvedValue([
-      { id: 1, komoditas_id: 1, provinsi_id: 1, pasar_id: null, tanggal: '2026-12-12', harga: 10000 },
+      { id: 1, komoditas_id: 1, provinsi_id: 1, pasar_id: null, tanggal: '2026-12-06', harga: 10000 },
       { id: 2, komoditas_id: 1, provinsi_id: 1, pasar_id: null, tanggal: '2026-12-13', harga: 11000 },
     ])
 
     renderDashboard()
-    expect(await screen.findByText('Tidak ada komoditas yang naik lebih dari 10% dibanding 12 Des 2026.')).toBeInTheDocument()
+    expect(await screen.findByText('Tidak ada komoditas yang naik lebih dari 10% dibanding 6 Des 2026.')).toBeInTheDocument()
     expect(getHarga).toHaveBeenCalledWith({ pasarId: null, tanggalMulai: '2026-12-06', tanggalAkhir: '2026-12-13' })
 
     fireEvent.change(screen.getByLabelText('Batas kenaikan (%)'), { target: { value: '1' } })

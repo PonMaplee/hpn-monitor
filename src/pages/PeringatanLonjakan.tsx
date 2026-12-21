@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth'
 import { formatPersen, formatRupiah, formatTanggal } from '../lib/format'
 import {
   BATAS_LONJAKAN_DEFAULT,
+  JARAK_PEMBANDING_MINIMAL_HARI,
   JENDELA_LONJAKAN_HARI,
   bacaBatasKenaikan,
   deteksiLonjakan,
@@ -29,6 +30,9 @@ export default function PeringatanLonjakan({
   daftarKomoditas: Komoditas[]
   daftarProvinsi: Provinsi[]
 }) {
+  const { tersedia } = useAuth()
+  const [sekarang] = useState(() => new Date())
+  const tanggalAkhirMuat = tanggalAkhir ?? tanggalAcuanHarga(tersedia, sekarang)
   const [teksBatas, setTeksBatas] = useState(String(BATAS_LONJAKAN_DEFAULT))
   const [batasAktif, setBatasAktif] = useState(BATAS_LONJAKAN_DEFAULT)
   const [galatBatas, setGalatBatas] = useState('')
@@ -38,10 +42,7 @@ export default function PeringatanLonjakan({
     data: [],
     pesan: '',
   })
-  const { tersedia } = useAuth()
-  const [sekarang] = useState(() => new Date())
-  const akhir = tanggalAkhir ?? tanggalAcuanHarga(tersedia, sekarang)
-  const kunci = JSON.stringify({ komoditasId, provinsiId, akhir })
+  const kunci = JSON.stringify({ komoditasId, provinsiId, tanggalAkhir: tanggalAkhirMuat })
   const status: Status = hasilMuat.kunci === kunci ? hasilMuat.status : 'memuat'
   const harga = hasilMuat.kunci === kunci ? hasilMuat.data : HARGA_KOSONG
   const pesanGalat = hasilMuat.kunci === kunci ? hasilMuat.pesan : ''
@@ -52,8 +53,8 @@ export default function PeringatanLonjakan({
       ...(komoditasId !== undefined && { komoditasId }),
       ...(provinsiId !== undefined && { provinsiId }),
       pasarId: null,
-      tanggalMulai: geserHari(akhir, -JENDELA_LONJAKAN_HARI),
-      tanggalAkhir: akhir,
+      tanggalMulai: geserHari(tanggalAkhirMuat, -JENDELA_LONJAKAN_HARI),
+      tanggalAkhir: tanggalAkhirMuat,
     })
       .then((data) => {
         if (batal) return
@@ -71,7 +72,7 @@ export default function PeringatanLonjakan({
     return () => {
       batal = true
     }
-  }, [kunci, komoditasId, provinsiId, akhir])
+  }, [kunci, komoditasId, provinsiId, tanggalAkhirMuat])
 
   const hasil = useMemo(() => deteksiLonjakan(harga, { batasPersen: batasAktif }), [harga, batasAktif])
   const namaKomoditas = (id: number) => daftarKomoditas.find((item) => item.id === id)?.nama ?? `Komoditas ${id}`
@@ -129,7 +130,7 @@ export default function PeringatanLonjakan({
       )}
       {status === 'siap' && hasil.tanggal && !hasil.tanggalPembanding && (
         <p className="mt-3 text-tinta-redup">
-          Belum ada harga pembanding {JENDELA_LONJAKAN_HARI} hari sebelum {formatTanggal(hasil.tanggal)}.
+          Belum ada harga pembanding minimal {JARAK_PEMBANDING_MINIMAL_HARI} hari sebelum {formatTanggal(hasil.tanggal)}.
         </p>
       )}
       {status === 'siap' && hasil.tanggal && hasil.tanggalPembanding && hasil.komoditas.length === 0 && (
@@ -163,7 +164,7 @@ export default function PeringatanLonjakan({
             ))}
           </ul>
           <p className="mt-2 text-sm text-tinta-redup">
-            Rata-rata nasional dibanding {formatTanggal(hasil.tanggalPembanding)}.
+            Rata-rata nasional dari provinsi yang melapor di kedua tanggal, dibanding {formatTanggal(hasil.tanggalPembanding)}.
           </p>
         </div>
       )}

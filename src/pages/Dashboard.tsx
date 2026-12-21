@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { getHarga, getKomoditas, getProvinsi } from '../lib/api'
 import { formatPersen, formatRupiah, formatTanggal } from '../lib/format'
 import { bacaFilterHarga, filterUntukApi, rentangTanggalValid, ubahQueryFilter, type FilterHargaURL } from '../lib/filter-harga'
 import { susunRingkasan } from '../lib/ringkasan'
-import PeringatanLonjakan from '../components/PeringatanLonjakan'
+import PeringatanLonjakan from './PeringatanLonjakan'
 import TrenHarga from '../components/TrenHarga'
 import type { HargaHarian, Komoditas, Provinsi } from '../types'
 
@@ -176,12 +176,12 @@ export default function Dashboard() {
                 const arah = arahPerubahan(item.persen)
                 return (
                   <li key={item.id} className="min-w-52 shrink-0 border-b-2 border-kunyit bg-permukaan px-4 py-3">
-                    <Link
-                      to={`/komoditas/${item.id}`}
+                    <a
+                      href={`/komoditas/${item.id}`}
                       className="inline-flex min-h-11 items-center text-sm font-semibold text-nila underline underline-offset-4 hover:decoration-2 active:text-tinta"
                     >
                       {item.nama}
-                    </Link>
+                    </a>
                     <p className="mt-1 text-[36px] font-bold leading-none tabular-nums">
                       {formatRupiah(item.harga)}
                       <span className="ml-1 text-sm font-normal text-tinta-redup">/{item.satuan}</span>

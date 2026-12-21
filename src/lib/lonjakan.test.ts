@@ -1,6 +1,12 @@
 import { hargaHarian, komoditas, provinsi } from '../mocks/harga'
 import type { HargaHarian } from '../types'
-import { bacaBatasKenaikan, deteksiLonjakan, geserHari, tanggalPembandingLonjakan } from './lonjakan'
+import {
+  bacaBatasKenaikan,
+  deteksiLonjakan,
+  geserHari,
+  selisihHari,
+  tanggalPembandingLonjakan,
+} from './lonjakan'
 
 function hargaMock(tanggal: string, komoditasId: number, provinsiId: number): number {
   const baris = hargaHarian.find(
@@ -30,6 +36,32 @@ describe('tanggalPembandingLonjakan', () => {
 
   it('memakai tanggal paling awal di jendela bila hari ke-7 tidak ada', () => {
     expect(tanggalPembandingLonjakan(hargaHarian, '2026-12-13')).toBe('2026-12-07')
+  })
+
+  it('menolak pembanding yang kurang dari 5 hari', () => {
+    const pembanding = hargaMock('2026-12-07', komoditas[0].id, provinsi[0].id)
+    const baris: HargaHarian[] = [
+      {
+        id: 1,
+        komoditas_id: komoditas[0].id,
+        provinsi_id: provinsi[0].id,
+        pasar_id: null,
+        tanggal: '2026-12-12',
+        harga: pembanding,
+      },
+      {
+        id: 2,
+        komoditas_id: komoditas[0].id,
+        provinsi_id: provinsi[0].id,
+        pasar_id: null,
+        tanggal: '2026-12-13',
+        harga: Math.round(pembanding * 1.5),
+      },
+    ]
+    expect(selisihHari('2026-12-12', '2026-12-13')).toBe(1)
+    expect(tanggalPembandingLonjakan(baris, '2026-12-13')).toBeNull()
+    expect(deteksiLonjakan(baris, { batasPersen: 1 }).komoditas).toEqual([])
+    expect(deteksiLonjakan(baris, { batasPersen: 1 }).provinsi).toEqual([])
   })
 })
 
@@ -81,6 +113,18 @@ describe('deteksiLonjakan', () => {
     expect(hasil.komoditas).toHaveLength(1)
   })
 
+  it('tidak menandai lonjakan nasional bila provinsi yang melapor berubah tanpa kenaikan harga', () => {
+    const data: HargaHarian[] = [
+      { id: 1, komoditas_id: 1, provinsi_id: 1, pasar_id: null, tanggal: '2026-12-06', harga: 12000 },
+      { id: 2, komoditas_id: 1, provinsi_id: 2, pasar_id: null, tanggal: '2026-12-06', harga: 12000 },
+      { id: 3, komoditas_id: 1, provinsi_id: 1, pasar_id: null, tanggal: '2026-12-13', harga: 12000 },
+      { id: 4, komoditas_id: 1, provinsi_id: 2, pasar_id: null, tanggal: '2026-12-13', harga: 12000 },
+      { id: 5, komoditas_id: 1, provinsi_id: 3, pasar_id: null, tanggal: '2026-12-13', harga: 18000 },
+    ]
+    expect(deteksiLonjakan(data).komoditas).toEqual([])
+    expect(deteksiLonjakan(data).provinsi).toEqual([])
+  })
+
   it('rata-rata nasional hanya memakai provinsi yang melapor di kedua tanggal', () => {
     const baris = (id: number, provinsiId: number, tanggal: string, harga: number): HargaHarian => ({
       id,
@@ -104,6 +148,21 @@ describe('deteksiLonjakan', () => {
     expect(deteksiLonjakan(naik, { batasPersen: 2 }).komoditas).toEqual([
       expect.objectContaining({ harga: 11300, pembanding: 11000 }),
     ])
+  })
+
+  it('menghitung rata-rata nasional hanya dari provinsi yang ada di kedua tanggal', () => {
+    const data: HargaHarian[] = [
+      { id: 1, komoditas_id: 1, provinsi_id: 1, pasar_id: null, tanggal: '2026-12-06', harga: 10000 },
+      { id: 2, komoditas_id: 1, provinsi_id: 2, pasar_id: null, tanggal: '2026-12-06', harga: 10000 },
+      { id: 3, komoditas_id: 1, provinsi_id: 1, pasar_id: null, tanggal: '2026-12-13', harga: 12000 },
+      { id: 4, komoditas_id: 1, provinsi_id: 2, pasar_id: null, tanggal: '2026-12-13', harga: 12000 },
+      { id: 5, komoditas_id: 1, provinsi_id: 3, pasar_id: null, tanggal: '2026-12-13', harga: 30000 },
+    ]
+    const hasil = deteksiLonjakan(data)
+    expect(hasil.komoditas).toHaveLength(1)
+    expect(hasil.komoditas[0].harga).toBe(12000)
+    expect(hasil.komoditas[0].pembanding).toBe(10000)
+    expect(hasil.komoditas[0].persen).toBe(20)
   })
 
   it('tidak menandai kenaikan yang tepat di batas, dan mengabaikan penurunan serta harga pasar', () => {

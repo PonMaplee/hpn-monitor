@@ -3,6 +3,7 @@ import { persenPerubahan, rataRata } from './ringkasan'
 
 export const BATAS_LONJAKAN_DEFAULT = 10
 export const JENDELA_LONJAKAN_HARI = 7
+export const JARAK_PEMBANDING_MINIMAL_HARI = 5
 
 export interface LonjakanProvinsi {
   komoditasId: number
@@ -48,6 +49,12 @@ function tanggalAcuan(baris: HargaHarian[]): string | null {
   return baris.reduce((terbaru, item) => (item.tanggal > terbaru ? item.tanggal : terbaru), baris[0].tanggal)
 }
 
+export function selisihHari(awal: string, akhir: string): number {
+  const mulai = Date.UTC(Number(awal.slice(0, 4)), Number(awal.slice(5, 7)) - 1, Number(awal.slice(8, 10)))
+  const selesai = Date.UTC(Number(akhir.slice(0, 4)), Number(akhir.slice(5, 7)) - 1, Number(akhir.slice(8, 10)))
+  return Math.round((selesai - mulai) / 86_400_000)
+}
+
 export function tanggalPembandingLonjakan(
   baris: HargaHarian[],
   tanggal: string,
@@ -55,9 +62,12 @@ export function tanggalPembandingLonjakan(
 ): string | null {
   const awal = geserHari(tanggal, -jendelaHari)
   const tanggalAda = [...new Set(hargaProvinsi(baris).map((item) => item.tanggal))]
-  if (tanggalAda.includes(awal)) return awal
-  const dalamJendela = tanggalAda.filter((item) => item > awal && item < tanggal).sort()
-  return dalamJendela[0] ?? null
+  const kandidat = tanggalAda.includes(awal)
+    ? awal
+    : tanggalAda.filter((item) => item > awal && item < tanggal).sort()[0]
+  if (!kandidat) return null
+  if (selisihHari(kandidat, tanggal) < JARAK_PEMBANDING_MINIMAL_HARI) return null
+  return kandidat
 }
 
 function hargaPada(
@@ -125,7 +135,6 @@ export function deteksiLonjakan(
   const komoditasIds = [...new Set(baris.filter((item) => item.tanggal === tanggal).map((item) => item.komoditas_id))]
   const komoditas: LonjakanKomoditas[] = []
   for (const komoditasId of komoditasIds) {
-    // Provinsi yang hanya melapor di salah satu tanggal menggeser rata-rata tanpa ada harga yang naik.
     const pasangan = baris
       .filter((item) => item.komoditas_id === komoditasId && item.tanggal === tanggal)
       .map((item) => [item.harga, hargaPada(baris, komoditasId, item.provinsi_id, pembandingTanggal)] as const)
