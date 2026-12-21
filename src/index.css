@@ -25,4 +25,19 @@
     outline: 3px solid var(--color-nila);
     outline-offset: 2px;
   }
+
+  a[href],
+  button,
+  summary,
+  select,
+  label[for],
+  input[type='checkbox'],
+  input[type='radio'] {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
 }

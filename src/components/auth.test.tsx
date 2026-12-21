@@ -89,7 +89,7 @@ describe('route terproteksi', () => {
 
   it('admin bisa membuka /kelola dan melihat menu Kelola', () => {
     renderDengan({ status: 'masuk', peran: 'admin' }, '/kelola')
-    expect(screen.getByRole('heading', { name: 'Kelola Komoditas dan Pasar' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Kelola komoditas dan pasar' })).toBeInTheDocument()
     const nav = screen.getByRole('navigation', { name: 'Menu utama' })
     expect(within(nav).getByRole('link', { name: 'Kelola' })).toHaveAttribute('href', '/kelola')
   })

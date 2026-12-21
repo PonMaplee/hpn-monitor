@@ -10,7 +10,7 @@ function klienPalsu(halaman: unknown[][], error: { message: string } | null = nu
   const panggilan: Panggilan[] = []
   let ke = 0
   const builder: Record<string, unknown> = {}
-  for (const metode of ['select', 'eq', 'is', 'gte', 'lte', 'order', 'range', 'insert']) {
+  for (const metode of ['select', 'eq', 'is', 'gte', 'lte', 'order', 'range', 'insert', 'update', 'delete']) {
     builder[metode] = (...argumen: unknown[]) => {
       panggilan.push([metode, ...argumen])
       return builder
@@ -47,6 +47,20 @@ describe('api tanpa Supabase (fallback mock)', () => {
 
   it('getPasar tanpa Supabase mengembalikan daftar kosong', async () => {
     expect(await api.getPasar(1)).toEqual([])
+  })
+
+  it('getSemuaPasar tanpa Supabase mengembalikan daftar kosong', async () => {
+    expect(await api.getSemuaPasar()).toEqual([])
+  })
+
+  it('tulis kelola tanpa Supabase menolak tanpa mengubah mock', async () => {
+    await expect(api.tambahKomoditas({ nama: mock.komoditas[0].nama, satuan: mock.komoditas[0].satuan })).rejects.toMatchObject(
+      {
+        code: 'KONEKSI_KOSONG',
+      },
+    )
+    await expect(api.hapusKomoditas(mock.komoditas[0].id)).rejects.toMatchObject({ code: 'KONEKSI_KOSONG' })
+    await expect(api.hapusPasar(1)).rejects.toMatchObject({ code: 'KONEKSI_KOSONG' })
   })
 
   it('simpanHargaHarian tanpa Supabase menolak tanpa menulis mock', async () => {
@@ -172,6 +186,53 @@ describe('api dengan Supabase', () => {
       ['select', 'id, nama, provinsi_id, kota'],
       ['eq', 'provinsi_id', 1],
       ['order', 'nama'],
+    ])
+  })
+
+  it('getSemuaPasar mengurutkan nama lalu id dan mengambil halaman berikutnya', async () => {
+    const penuh = Array.from({ length: UKURAN_HALAMAN }, (_, i) => ({
+      id: i + 1,
+      nama: mock.komoditas[0].nama,
+      provinsi_id: mock.provinsi[0].id,
+      kota: null,
+    }))
+    const sisa = [{ id: UKURAN_HALAMAN + 1, nama: mock.komoditas[1].nama, provinsi_id: mock.provinsi[1].id, kota: null }]
+    const { client, panggilan } = klienPalsu([penuh, sisa])
+    const hasil = await buatApi(client).getSemuaPasar()
+    expect(hasil).toHaveLength(UKURAN_HALAMAN + 1)
+    expect(panggilan.filter(([metode]) => metode === 'order')).toEqual([
+      ['order', 'nama'],
+      ['order', 'id'],
+      ['order', 'nama'],
+      ['order', 'id'],
+    ])
+    expect(panggilan.filter(([metode]) => metode === 'range')).toEqual([
+      ['range', 0, UKURAN_HALAMAN - 1],
+      ['range', UKURAN_HALAMAN, 2 * UKURAN_HALAMAN - 1],
+    ])
+  })
+
+  it('hapus komoditas menolak bila RLS mengembalikan 0 baris', async () => {
+    const hapus = klienPalsu([[]])
+    await expect(buatApi(hapus.client).hapusKomoditas(mock.komoditas[0].id)).rejects.toMatchObject({ code: '42501' })
+  })
+
+  it('hapus pasar menolak bila RLS mengembalikan 0 baris', async () => {
+    const hapus = klienPalsu([[]])
+    await expect(buatApi(hapus.client).hapusPasar(1)).rejects.toMatchObject({ code: '42501' })
+  })
+
+  it('ubah komoditas berhasil bila ada baris yang berubah', async () => {
+    const { client, panggilan } = klienPalsu([[{ id: mock.komoditas[0].id }]])
+    await buatApi(client).ubahKomoditas(mock.komoditas[0].id, {
+      nama: mock.komoditas[0].nama,
+      satuan: mock.komoditas[0].satuan,
+    })
+    expect(panggilan).toEqual([
+      ['from', 'komoditas'],
+      ['update', { nama: mock.komoditas[0].nama, satuan: mock.komoditas[0].satuan }],
+      ['eq', 'id', mock.komoditas[0].id],
+      ['select', 'id'],
     ])
   })
 
