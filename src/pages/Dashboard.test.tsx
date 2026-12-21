@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, vi } from 'vitest'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { getHarga, getKomoditas, getProvinsi } from '../lib/api'
@@ -46,7 +46,9 @@ describe('Dashboard', () => {
     expect(kartu?.textContent).toContain('Naik')
     expect(ringkasan.textContent).toContain('13 Des 2026')
     expect(getHarga).toHaveBeenCalledWith({ pasarId: null })
-    expect(getHarga).toHaveBeenCalledWith({ pasarId: null, tanggalMulai: '2026-12-06', tanggalAkhir: '2026-12-13' })
+    await waitFor(() => {
+      expect(getHarga).toHaveBeenCalledWith({ pasarId: null, tanggalMulai: '2026-12-06', tanggalAkhir: '2026-12-13' })
+    })
     expect(screen.getByRole('img', { name: 'Tren harga Beras Medium' })).toBeInTheDocument()
     fireEvent.focus(screen.getByRole('group', { name: /Gunakan panah kiri dan kanan/ }))
     expect(screen.getAllByRole('status').at(-1)).toHaveTextContent('Beras Medium, 12 Des 2026: Rp')
