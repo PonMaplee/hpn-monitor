@@ -125,14 +125,13 @@ export function deteksiLonjakan(
   const komoditasIds = [...new Set(baris.filter((item) => item.tanggal === tanggal).map((item) => item.komoditas_id))]
   const komoditas: LonjakanKomoditas[] = []
   for (const komoditasId of komoditasIds) {
-    const sekarang = rataRata(
-      baris.filter((item) => item.komoditas_id === komoditasId && item.tanggal === tanggal).map((item) => item.harga),
-    )
-    const sebelumnya = rataRata(
-      baris
-        .filter((item) => item.komoditas_id === komoditasId && item.tanggal === pembandingTanggal)
-        .map((item) => item.harga),
-    )
+    // Provinsi yang hanya melapor di salah satu tanggal menggeser rata-rata tanpa ada harga yang naik.
+    const pasangan = baris
+      .filter((item) => item.komoditas_id === komoditasId && item.tanggal === tanggal)
+      .map((item) => [item.harga, hargaPada(baris, komoditasId, item.provinsi_id, pembandingTanggal)] as const)
+      .filter((item): item is readonly [number, number] => item[1] !== null)
+    const sekarang = rataRata(pasangan.map(([harga]) => harga))
+    const sebelumnya = rataRata(pasangan.map(([, harga]) => harga))
     if (sekarang === null || sebelumnya === null) continue
     const persen = lonjakanJikaNaik(sekarang, sebelumnya, batas)
     if (persen === null) continue

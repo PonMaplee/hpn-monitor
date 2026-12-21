@@ -95,6 +95,7 @@ describe('Dashboard', () => {
 
     renderDashboard()
     expect(await screen.findByText('Tidak ada komoditas yang naik lebih dari 10% dibanding 12 Des 2026.')).toBeInTheDocument()
+    expect(getHarga).toHaveBeenCalledWith({ pasarId: null, tanggalMulai: '2026-12-06', tanggalAkhir: '2026-12-13' })
 
     fireEvent.change(screen.getByLabelText('Batas kenaikan (%)'), { target: { value: '1' } })
     expect(await screen.findByText(/1 komoditas naik lebih dari 1%/)).toBeInTheDocument()

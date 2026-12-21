@@ -81,6 +81,31 @@ describe('deteksiLonjakan', () => {
     expect(hasil.komoditas).toHaveLength(1)
   })
 
+  it('rata-rata nasional hanya memakai provinsi yang melapor di kedua tanggal', () => {
+    const baris = (id: number, provinsiId: number, tanggal: string, harga: number): HargaHarian => ({
+      id,
+      komoditas_id: komoditas[0].id,
+      provinsi_id: provinsiId,
+      pasar_id: null,
+      tanggal,
+      harga,
+    })
+    const data = [
+      baris(1, provinsi[0].id, '2026-12-06', 12000),
+      baris(2, provinsi[1].id, '2026-12-06', 12000),
+      baris(3, provinsi[2].id, '2026-12-06', 9000),
+      baris(4, provinsi[0].id, '2026-12-13', 12000),
+      baris(5, provinsi[1].id, '2026-12-13', 12000),
+      baris(6, provinsi[3].id, '2026-12-13', 18000),
+    ]
+    expect(deteksiLonjakan(data).komoditas).toEqual([])
+
+    const naik = [...data, baris(7, provinsi[2].id, '2026-12-13', 9900)]
+    expect(deteksiLonjakan(naik, { batasPersen: 2 }).komoditas).toEqual([
+      expect.objectContaining({ harga: 11300, pembanding: 11000 }),
+    ])
+  })
+
   it('tidak menandai kenaikan yang tepat di batas, dan mengabaikan penurunan serta harga pasar', () => {
     const pembanding = hargaMock('2026-12-07', komoditas[0].id, provinsi[0].id)
     const tepatBatas = Math.round(pembanding * 1.1)

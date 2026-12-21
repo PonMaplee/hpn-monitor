@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getHarga } from '../lib/api'
+import { useAuth } from '../lib/auth'
 import { formatPersen, formatRupiah, formatTanggal } from '../lib/format'
 import {
   BATAS_LONJAKAN_DEFAULT,
@@ -9,6 +10,7 @@ import {
   deteksiLonjakan,
   geserHari,
 } from '../lib/lonjakan'
+import { tanggalAcuanHarga } from '../lib/periode-harga'
 import type { HargaHarian, Komoditas, Provinsi } from '../types'
 
 type Status = 'memuat' | 'siap' | 'galat'
@@ -36,7 +38,10 @@ export default function PeringatanLonjakan({
     data: [],
     pesan: '',
   })
-  const kunci = JSON.stringify({ komoditasId, provinsiId, tanggalAkhir })
+  const { tersedia } = useAuth()
+  const [sekarang] = useState(() => new Date())
+  const akhir = tanggalAkhir ?? tanggalAcuanHarga(tersedia, sekarang)
+  const kunci = JSON.stringify({ komoditasId, provinsiId, akhir })
   const status: Status = hasilMuat.kunci === kunci ? hasilMuat.status : 'memuat'
   const harga = hasilMuat.kunci === kunci ? hasilMuat.data : HARGA_KOSONG
   const pesanGalat = hasilMuat.kunci === kunci ? hasilMuat.pesan : ''
@@ -47,10 +52,8 @@ export default function PeringatanLonjakan({
       ...(komoditasId !== undefined && { komoditasId }),
       ...(provinsiId !== undefined && { provinsiId }),
       pasarId: null,
-      ...(tanggalAkhir && {
-        tanggalAkhir,
-        tanggalMulai: geserHari(tanggalAkhir, -JENDELA_LONJAKAN_HARI),
-      }),
+      tanggalMulai: geserHari(akhir, -JENDELA_LONJAKAN_HARI),
+      tanggalAkhir: akhir,
     })
       .then((data) => {
         if (batal) return
@@ -68,7 +71,7 @@ export default function PeringatanLonjakan({
     return () => {
       batal = true
     }
-  }, [kunci, komoditasId, provinsiId, tanggalAkhir])
+  }, [kunci, komoditasId, provinsiId, akhir])
 
   const hasil = useMemo(() => deteksiLonjakan(harga, { batasPersen: batasAktif }), [harga, batasAktif])
   const namaKomoditas = (id: number) => daftarKomoditas.find((item) => item.id === id)?.nama ?? `Komoditas ${id}`
