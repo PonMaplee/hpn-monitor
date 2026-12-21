@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getHarga, getKomoditas, getProvinsi } from '../lib/api'
+import { sumberMongo } from '../lib/mongo-api'
 import { useAuth } from '../lib/auth'
 import { bacaIdKomoditas, ringkasHargaKomoditas } from '../lib/detail-komoditas'
 import { formatRupiah, formatTanggal } from '../lib/format'
@@ -107,7 +108,7 @@ function DetailKomoditas({ id }: { id: number | null }) {
       {data.status === 'siap' && (
         <>
           <p id="sumber-detail-komoditas" className="mt-2 text-sm text-tinta-redup">
-            {tersedia ? 'Sumber data: Supabase HPN Monitor.' : 'Sumber data: data contoh HPN Monitor.'}
+            {sumberMongo ? 'Sumber data: MongoDB lokal, PIHPS Bank Indonesia.' : tersedia ? 'Sumber data: Supabase HPN Monitor.' : 'Sumber data: data contoh HPN Monitor.'}
           </p>
           {data.ringkasan ? (
             <RingkasanHarga
