@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { getHarga, getKomoditas, getProvinsi } from '../lib/api'
 import { formatPersen, formatRupiah, formatTanggal } from '../lib/format'
 import { bacaFilterHarga, filterUntukApi, rentangTanggalValid, ubahQueryFilter, type FilterHargaURL } from '../lib/filter-harga'
 import { susunRingkasan } from '../lib/ringkasan'
+import PeringatanLonjakan from '../components/PeringatanLonjakan'
 import TrenHarga from '../components/TrenHarga'
 import type { HargaHarian, Komoditas, Provinsi } from '../types'
 
@@ -134,6 +135,15 @@ export default function Dashboard() {
         </div>
         {!tanggalValid && <p className="mt-2 text-sm text-naik" role="alert">Tanggal mulai harus sama atau sebelum tanggal akhir.</p>}
       </fieldset>
+      {tanggalValid && !memuatPilihan && !galatPilihan && (
+        <PeringatanLonjakan
+          komoditasId={filter.komoditasId}
+          provinsiId={filter.provinsiId}
+          tanggalAkhir={filter.tanggalAkhir}
+          daftarKomoditas={daftarKomoditas}
+          daftarProvinsi={daftarProvinsi}
+        />
+      )}
       <h2 className="mt-6 text-xl font-semibold">Harga hari ini</h2>
 
       {status === 'memuat' && (
@@ -166,12 +176,12 @@ export default function Dashboard() {
                 const arah = arahPerubahan(item.persen)
                 return (
                   <li key={item.id} className="min-w-52 shrink-0 border-b-2 border-kunyit bg-permukaan px-4 py-3">
-                    <a
-                      href={`/komoditas/${item.id}`}
+                    <Link
+                      to={`/komoditas/${item.id}`}
                       className="inline-flex min-h-11 items-center text-sm font-semibold text-nila underline underline-offset-4 hover:decoration-2 active:text-tinta"
                     >
                       {item.nama}
-                    </a>
+                    </Link>
                     <p className="mt-1 text-[36px] font-bold leading-none tabular-nums">
                       {formatRupiah(item.harga)}
                       <span className="ml-1 text-sm font-normal text-tinta-redup">/{item.satuan}</span>

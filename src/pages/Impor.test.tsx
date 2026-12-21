@@ -62,6 +62,13 @@ describe('ImporHarga', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('1 baris tersimpan.')
   })
 
+  it('menyediakan unduhan contoh CSV', async () => {
+    renderImpor()
+    const tautan = await screen.findByRole('link', { name: 'Unduh contoh CSV' })
+    expect(tautan).toHaveAttribute('href', '/contoh-import.csv')
+    expect(tautan).toHaveAttribute('download', 'contoh-import.csv')
+  })
+
   it('menampilkan pesan Error API saat daftar gagal dimuat', async () => {
     vi.mocked(getKomoditas).mockRejectedValueOnce(new Error('Gagal memuat data dari Supabase: putus'))
     renderImpor()

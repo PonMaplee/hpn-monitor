@@ -93,7 +93,11 @@ export default function ImporHarga() {
         Kolom wajib: tanggal, provinsi, komoditas, harga. Kolom pasar boleh kosong. Pasar kosong berarti harga tingkat
         provinsi.
       </p>
-      <a className="mt-3 inline-flex min-h-11 items-center font-semibold text-nila underline" href="/contoh-import.csv">
+      <a
+        className="mt-3 inline-flex min-h-11 items-center font-semibold text-nila underline"
+        href="/contoh-import.csv"
+        download="contoh-import.csv"
+      >
         Unduh contoh CSV
       </a>
       <div className="mt-2">
