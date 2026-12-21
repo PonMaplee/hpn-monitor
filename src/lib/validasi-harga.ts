@@ -12,7 +12,7 @@ export interface InputHargaMentah {
 export interface HargaTervalidasi {
   komoditasId: number
   provinsiId: number
-  pasarId: number
+  pasarId: number | null
   tanggal: string
   harga: number
 }

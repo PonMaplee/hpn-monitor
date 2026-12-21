@@ -96,7 +96,7 @@ payloadHarga(nilai: HargaTervalidasi): BarisHargaHarian
 class GagalSimpan extends Error                    // code: string, dipakai simpanHargaHarian saat koneksi kosong
 ```
 
-`HargaTervalidasi` memuat `komoditasId`, `provinsiId`, `pasarId` (semua wajib di form), `tanggal` (`YYYY-MM-DD`, tidak lewat dari hari ini zona WIT / `Asia/Jayapura`), dan `harga` (integer rupiah `> 0`, maksimal `2147483647`). Titik ribuan Indonesia (`13.500`) diterima. `pasar_id` di database boleh null untuk rata-rata provinsi; form ini mewajibkan pasar. `bacaHarga` menerima `13500` atau `13.500` dan menolak desimal, nol, dan nilai di atas `2147483647`.
+`HargaTervalidasi` memuat `komoditasId`, `provinsiId`, `pasarId` (`number`, atau `null` untuk harga tingkat provinsi), `tanggal` (`YYYY-MM-DD`, tidak lewat dari hari ini zona WIT / `Asia/Jayapura`), dan `harga` (integer rupiah `> 0`, maksimal `2147483647`). Titik ribuan Indonesia (`13.500`) diterima. `pasar_id` di database boleh null untuk rata-rata provinsi; form input mewajibkan pasar. `bacaHarga` menerima `13500` atau `13.500` dan menolak desimal, nol, dan nilai di atas `2147483647`.
 
 ## Kelola komoditas dan pasar (tiket #14)
 
@@ -110,6 +110,18 @@ pesanGagalKelola(galat, operasi?: 'simpan' | 'hapus'): string
 ```
 
 Nama dibandingkan setelah `trim` dan tanpa membedakan huruf, sama seperti indeks unik di database. Duplikat pasar hanya di provinsi yang sama. `jalankanHapus` tidak memanggil penghapusan bila belum dikonfirmasi. Kode `23503` berarti hapus ditolak karena masih dipakai harga, atau simpan ditolak karena data terkait tidak ditemukan. Kalau tulis berhasil tetapi daftar gagal dimuat ulang, layar bilang data sudah tersimpan. Proteksi route `/kelola` tetap milik tiket #3.
+
+## Impor CSV (`src/lib/impor-csv.ts`)
+
+Parser dan validasi di `src/lib/impor-csv.ts`. Contoh file: `public/contoh-import.csv`. Halaman `/input/impor` untuk petugas dan admin.
+
+```ts
+parseCsv(teks: string): string[][]
+validasiCsv(teks: string, konteks: KonteksImpor): HasilImpor
+simpanBarisValid(baris, simpan): Promise<{ tersimpan: number; gagal: { nomor: number; pesan: string }[] }>
+```
+
+Kolom wajib: `tanggal`, `provinsi`, `komoditas`, `harga`. Kolom `pasar` opsional; kosong berarti harga tingkat provinsi (`pasar_id` null). Nama dicocokkan seperti kelola. Baris tidak valid tetap tampil beserta alasannya dan tidak ikut disimpan. Baris yang mengulang kunci yang sama di file juga ditandai. Contoh CSV memakai nama dan harga dari `src/mocks/harga.ts`.
 
 ## Login (`src/lib/auth.ts`)
 
