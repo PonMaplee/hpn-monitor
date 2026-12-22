@@ -44,6 +44,8 @@ Catatan: struktur ini target, bukan kondisi awal. Halaman dibangun bertahap lewa
 
 Empat tabel: `komoditas`, `provinsi`, `pasar`, `harga_harian`. Publik hanya `SELECT`, tulis hanya user login. Detail ada di `docs/DATA-MODEL.md`.
 
+Demo Big Data memakai MongoDB lokal terpisah (`database/mongodb/`, database `hpn_monitor`, 1.000.000 dokumen harga simulasi). Layar tidak memanggil MongoDB.
+
 ## Deploy
 
 Vercel. SPA routing butuh rewrite supaya refresh di route dalam tetap jalan. Konfigurasi dan link deploy dicatat di `README.md` pada tiket #4.

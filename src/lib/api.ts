@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import * as mock from '../mocks/harga'
 import type { HargaHarian, Komoditas, Pasar, Provinsi } from '../types'
 import { GagalSimpan, payloadHarga } from './simpan-harga'
+import { getHargaMongo, getKomoditasMongo, getProvinsiMongo, sumberMongo } from './mongo-api'
 import { supabase } from './supabase'
 import type { HargaTervalidasi } from './validasi-harga'
 
@@ -191,10 +192,12 @@ export function buatApi(client: SupabaseClient | null) {
   }
 }
 
+const apiDasar = buatApi(supabase)
+
+export const getKomoditas = sumberMongo ? getKomoditasMongo : apiDasar.getKomoditas
+export const getProvinsi = sumberMongo ? getProvinsiMongo : apiDasar.getProvinsi
+export const getHarga = sumberMongo ? getHargaMongo : apiDasar.getHarga
 export const {
-  getKomoditas,
-  getProvinsi,
-  getHarga,
   getPasar,
   getSemuaPasar,
   simpanHargaHarian,
@@ -204,4 +207,4 @@ export const {
   tambahPasar,
   ubahPasar,
   hapusPasar,
-} = buatApi(supabase)
+} = apiDasar

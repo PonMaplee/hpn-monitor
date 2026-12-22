@@ -15,6 +15,7 @@ npm run build     # tsc + vite, wajib lulus sebelum PR
 
 - Test unit untuk fungsi murni diletakkan bersebelahan dengan kodenya, contoh `src/lib/format.test.ts`.
 - Test komponen memakai `@testing-library/react` dan `MemoryRouter` untuk route (lihat `src/App.test.tsx`).
+- `database/mongodb/generator.test.mjs` memastikan generator menghasilkan 1.000.000 dokumen unik, selaras dengan `supabase/seed.sql`, dan lonjakan di atas 10% hanya muncul pada seri yang memang disisipkan. Uji ini tidak membutuhkan server MongoDB. `node database/mongodb/uji-validasi.mjs` menguji `$jsonSchema` kalau MongoDB lokal sudah jalan.
 
 ## Daftar uji per area
 

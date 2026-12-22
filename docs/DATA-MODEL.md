@@ -118,3 +118,7 @@ Kalau seed tidak ikut terisi, tempel isi `supabase/seed.sql` ke SQL editor Supab
 ## Tipe TypeScript
 
 `src/types.ts` memuat `Komoditas`, `Provinsi`, `Pasar`, `HargaHarian`, `Peran`, dan `Profil`, sesuai tabel di atas. Kontrak fungsi akses data ada di `docs/CONTRACT.md`.
+
+## Salinan demo MongoDB
+
+Skema di atas tetap sumber kebenaran aplikasi. Untuk demo Big Data ada database lokal `hpn_monitor` dengan collection bernama sama dan 1.000.000 dokumen `harga_harian`. Field, 38 provinsi (kode BPS), dan 13 komoditas mengikuti `supabase/seed.sql`. `harga` bilangan bulat minimal 1, setara `check (harga > 0)`. Tiap harga membawa `sumber: "data simulasi"`. Cara memuat ada di `database/mongodb/README.md`.
