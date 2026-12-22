@@ -15,7 +15,10 @@ git fetch origin
 git checkout cursor/mongodb-sejuta-dokumen-df9f
 git pull
 npm install
+Copy-Item .env.example .env
 ```
+
+File `.env` harus berisi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`. Tanpa itu, harga MongoDB tetap tampil, tetapi login petugas dan admin tidak bisa dipakai.
 
 Minta berkas `hpn_monitor-mongodb.zip` dari Mangdee. Ekstrak, lalu impor:
 
@@ -33,6 +36,13 @@ npm run dev
 ```
 
 Buka `http://localhost:5173`.
+
+Pengguna melihat harga tanpa login. Petugas dan admin masuk di `/login`. Akun demo:
+
+- Admin: `mangde@gmail.com`
+- Petugas: `satria@gmail.com`, `juli@gmail.com`, `kesava@gmail.com`
+
+Password tidak ditulis di repo. Minta ke Mangdee.
 
 Di Compass, filter yang sama dengan laporan:
 
