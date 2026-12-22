@@ -91,7 +91,7 @@ export function Footer() {
     <footer className="border-t border-garis">
       <div className="mx-auto max-w-[1200px] px-4 py-6 text-sm text-tinta-redup sm:px-8">
         <p>HPN Monitor, pemantau harga pangan per provinsi.</p>
-        <p>{sumberMongo ? 'Angka harga dibaca dari MongoDB lokal. Ini data simulasi, bukan harga resmi.' : 'Selama database belum terhubung, angka yang tampil adalah data contoh, bukan harga resmi.'}</p>
+        <p>{sumberMongo ? 'Angka harga dibaca dari MongoDB lokal, sumber PIHPS Bank Indonesia.' : 'Selama database belum terhubung, angka yang tampil adalah data contoh, bukan harga resmi.'}</p>
       </div>
     </footer>
   )

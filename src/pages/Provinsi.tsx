@@ -107,7 +107,7 @@ export default function Provinsi() {
     <section className="harga-provinsi" aria-labelledby="judul-harga-provinsi">
       <h1 id="judul-harga-provinsi" className="text-[28px] leading-tight font-bold">Harga per Provinsi</h1>
       <p id="sumber-harga-provinsi" className="harga-provinsi__redup mt-2 text-sm">
-        {sumberMongo ? 'Sumber data: MongoDB lokal, data simulasi, bukan harga resmi.' : tersedia ? 'Sumber data: Supabase HPN Monitor.' : 'Sumber data: data contoh HPN Monitor.'}
+        {sumberMongo ? 'Sumber data: MongoDB lokal, PIHPS Bank Indonesia.' : tersedia ? 'Sumber data: Supabase HPN Monitor.' : 'Sumber data: data contoh HPN Monitor.'}
       </p>
       <p id="periode-harga-provinsi" className="harga-provinsi__redup mt-1 text-sm">
         Harga terbaru dalam {JUMLAH_HARI_HARGA_PROVINSI} hari hingga {formatTanggal(tanggalAkhir)}.

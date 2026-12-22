@@ -108,7 +108,7 @@ function DetailKomoditas({ id }: { id: number | null }) {
       {data.status === 'siap' && (
         <>
           <p id="sumber-detail-komoditas" className="mt-2 text-sm text-tinta-redup">
-            {sumberMongo ? 'Sumber data: MongoDB lokal, data simulasi, bukan harga resmi.' : tersedia ? 'Sumber data: Supabase HPN Monitor.' : 'Sumber data: data contoh HPN Monitor.'}
+            {sumberMongo ? 'Sumber data: MongoDB lokal, PIHPS Bank Indonesia.' : tersedia ? 'Sumber data: Supabase HPN Monitor.' : 'Sumber data: data contoh HPN Monitor.'}
           </p>
           {data.ringkasan ? (
             <RingkasanHarga
